@@ -1,0 +1,28 @@
+THIRD-PARTY NOTICES AND ATTRIBUTIONS
+
+This project uses the following open-source libraries, fonts, toolchains, and public catalog indexes:
+
+1. Montserrat Fonts (data/font.ttf, data/font_bold.ttf, data/font_italic.ttf)
+   Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+   License: SIL Open Font License, Version 1.1 (see LICENSE-FONTS.txt)
+
+2. VitaSDK & libvita2d
+   Open-source PlayStation Vita homebrew toolchain and 2D graphics library
+   (no proprietary Sony SDK components are used or included).
+   https://vitasdk.org/
+
+3. FreeType
+   Dual-licensed under the FreeType License (FTL) and GPLv2.
+   https://freetype.org/
+
+4. OpenSSL
+   Licensed under the Apache License 2.0.
+   https://www.openssl.org/
+
+5. libpng, libjpeg-turbo, zlib, bzip2
+   Respective open-source permissive licenses (zlib/libpng, IJG/BSD-3-Clause, bzip2).
+
+6. Default Catalog Index (data/versions.txt)
+   Indexes exclusively open-licensed and public-domain works from:
+   https://github.com/seven1m/open-bibles
+   No Bible texts are bundled in the source repository or compiled VPK.

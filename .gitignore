@@ -1,0 +1,7 @@
+*.elf
+*.velf
+eboot.bin
+param.sfo
+*.vpk
+__pycache__/
+*.pyc
