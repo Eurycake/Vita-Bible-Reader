@@ -1,9 +1,4 @@
-"""Generate data/versions.txt: the curated open-licensed and public-domain catalog index.
-
-Contains NO Bible text — only metadata and URLs pointing to open-licensed/public-domain
-files hosted in seven1m/open-bibles.
-Line format: url|Language|Version|sizeKB|popular(0/1)
-"""
+"""Generate data/versions.txt."""
 
 CATALOG = [
     ("eng-kjv.osis.xml", "English", "KJV (King James)", 5100, 1),

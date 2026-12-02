@@ -1,4 +1,3 @@
-// Auto-generated Reading Guide study data (0 bundled Scripture texts; verses loaded live from g_bib[0]).
 #ifndef GUIDE_DATA_H
 #define GUIDE_DATA_H
 
@@ -361,4 +360,4 @@ static const GuideLesson GUIDE_LESSONS[GUIDE_COUNT] = {
 	},
 };
 
-#endif /* GUIDE_DATA_H */
+#endif

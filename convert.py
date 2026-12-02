@@ -1,8 +1,4 @@
-"""Convert standard <book>/<chapter>/<verse> Bible XML files into a compact text file for the Vita app.
-
-Output line format:  <book 1-66> <chapter> <verse> <text>
-Usage: python convert.py in.xml out.txt
-"""
+"""Convert Bible XML files to compact text. Usage: python convert.py in.xml out.txt"""
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET

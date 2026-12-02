@@ -6,6 +6,12 @@ This project uses the following open-source libraries, fonts, toolchains, and pu
    Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
    License: SIL Open Font License, Version 1.1 (see LICENSE-FONTS.txt)
 
+   Additional Bundled Script Fallback Fonts (data/fonts/):
+   - DejaVu Sans (dejavu.ttf): Bitstream Vera / Arev / Public Domain (https://dejavu-fonts.github.io/)
+   - Google Noto Sans script fonts (devanagari.ttf, thai.ttf, bengali.ttf, tamil.ttf,
+     telugu.ttf, malayalam.ttf, gujarati.ttf, gurmukhi.ttf, kannada.ttf, ethiopic.ttf,
+     myanmar.ttf, khmer.ttf): SIL Open Font License, Version 1.1 (https://github.com/notofonts/noto-fonts)
+
 2. VitaSDK & libvita2d
    Open-source PlayStation Vita homebrew toolchain and 2D graphics library
    (no proprietary Sony SDK components are used or included).

@@ -1,0 +1,5032 @@
+@L00
+Genesis
+Exodus
+Leviticus
+Numbers
+Deuteronomy
+Joshua
+Judges
+Ruth
+1 Samuel
+2 Samuel
+1 Kings
+2 Kings
+1 Chronicles
+2 Chronicles
+Ezra
+Nehemiah
+Esther
+Job
+Psalms
+Proverbs
+Ecclesiastes
+Song of Solomon
+Isaiah
+Jeremiah
+Lamentations
+Ezekiel
+Daniel
+Hosea
+Joel
+Amos
+Obadiah
+Jonah
+Micah
+Nahum
+Habakkuk
+Zephaniah
+Haggai
+Zechariah
+Malachi
+Matthew
+Mark
+Luke
+John
+Acts
+Romans
+1 Corinthians
+2 Corinthians
+Galatians
+Ephesians
+Philippians
+Colossians
+1 Thessalonians
+2 Thessalonians
+1 Timothy
+2 Timothy
+Titus
+Philemon
+Hebrews
+James
+1 Peter
+2 Peter
+1 John
+2 John
+3 John
+Jude
+Revelation
+Tobit
+Judith
+Wisdom
+Sirach
+Baruch
+1 Maccabees
+2 Maccabees
+@L01
+Génesis
+Éxodo
+Levítico
+Números
+Deuteronomio
+Josué
+Jueces
+Rut
+1 Samuel
+2 Samuel
+1 Reyes
+2 Reyes
+1 Crónicas
+2 Crónicas
+Esdras
+Nehemías
+Ester
+Job
+Salmos
+Proverbios
+Eclesiastés
+Cantares
+Isaías
+Jeremías
+Lamentaciones
+Ezequiel
+Daniel
+Oseas
+Joel
+Amós
+Abdías
+Jonás
+Miqueas
+Nahúm
+Habacuc
+Sofonías
+Hageo
+Zacarías
+Malaquías
+Mateo
+Marcos
+Lucas
+Juan
+Hechos
+Romanos
+1 Corintios
+2 Corintios
+Gálatas
+Efesios
+Filipenses
+Colosenses
+1 Tesalonicenses
+2 Tesalonicenses
+1 Timoteo
+2 Timoteo
+Tito
+Filemón
+Hebreos
+Santiago
+1 Pedro
+2 Pedro
+1 Juan
+2 Juan
+3 Juan
+Judas
+Apocalipsis
+Tobías
+Judit
+Sabiduría
+Eclesiástico
+Baruc
+1 Macabeos
+2 Macabeos
+@L02
+Gênesis
+Êxodo
+Levítico
+Números
+Deuteronômio
+Josué
+Juízes
+Rute
+1 Samuel
+2 Samuel
+1 Reis
+2 Reis
+1 Crônicas
+2 Crônicas
+Esdras
+Neemias
+Ester
+Jó
+Salmos
+Provérbios
+Eclesiastes
+Cantares
+Isaías
+Jeremias
+Lamentações
+Ezequiel
+Daniel
+Oséias
+Joel
+Amós
+Obadias
+Jonas
+Miquéias
+Naum
+Habacuque
+Sofonias
+Ageu
+Zacarias
+Malaquias
+Mateus
+Marcos
+Lucas
+João
+Atos
+Romanos
+1 Coríntios
+2 Coríntios
+Gálatas
+Efésios
+Filipenses
+Colossenses
+1 Tessalonicenses
+2 Tessalonicenses
+1 Timóteo
+2 Timóteo
+Tito
+Filemom
+Hebreus
+Tiago
+1 Pedro
+2 Pedro
+1 João
+2 João
+3 João
+Judas
+Apocalipse
+Tobias
+Judite
+Sabedoria
+Eclesiástico
+Baruque
+1 Macabeus
+2 Macabeus
+@L03
+Genèse
+Exode
+Lévitique
+Nombres
+Deutéronome
+Josué
+Juges
+Ruth
+1 Samuel
+2 Samuel
+1 Rois
+2 Rois
+1 Chroniques
+2 Chroniques
+Esdras
+Néhémie
+Esther
+Job
+Psaumes
+Proverbes
+Ecclésiaste
+Cantique des Cantiques
+Ésaïe
+Jérémie
+Lamentations
+Ézéchiel
+Daniel
+Osée
+Joël
+Amos
+Abdias
+Jonas
+Michée
+Nahum
+Habakuk
+Sophonie
+Aggée
+Zacharie
+Malachie
+Matthieu
+Marc
+Luc
+Jean
+Actes
+Romains
+1 Corinthiens
+2 Corinthiens
+Galates
+Éphésiens
+Philippiens
+Colossiens
+1 Thessaloniciens
+2 Thessaloniciens
+1 Timothée
+2 Timothée
+Tite
+Philémon
+Hébreux
+Jacques
+1 Pierre
+2 Pierre
+1 Jean
+2 Jean
+3 Jean
+Jude
+Apocalypse
+Tobie
+Judith
+Sagesse
+Siracide
+Baruch
+1 Maccabées
+2 Maccabées
+@L04
+1. Mose
+2. Mose
+3. Mose
+4. Mose
+5. Mose
+Josua
+Richter
+Rut
+1. Samuel
+2. Samuel
+1. Könige
+2. Könige
+1. Chronik
+2. Chronik
+Esra
+Nehemia
+Ester
+Hiob
+Psalmen
+Sprüche
+Prediger
+Hohelied
+Jesaja
+Jeremia
+Klagelieder
+Hesekiel
+Daniel
+Hosea
+Joel
+Amos
+Obadja
+Jona
+Micha
+Nahum
+Habakuk
+Zefanja
+Haggai
+Sacharja
+Maleachi
+Matthäus
+Markus
+Lukas
+Johannes
+Apostelgeschichte
+Römer
+1. Korinther
+2. Korinther
+Galater
+Epheser
+Philipper
+Kolosser
+1. Thessalonicher
+2. Thessalonicher
+1. Timotheus
+2. Timotheus
+Titus
+Philemon
+Hebräer
+Jakobus
+1. Petrus
+2. Petrus
+1. Johannes
+2. Johannes
+3. Johannes
+Judas
+Offenbarung
+Tobit
+Judit
+Weisheit
+Jesus Sirach
+Baruch
+1. Makkabäer
+2. Makkabäer
+@L05
+Genesi
+Esodo
+Levitico
+Numeri
+Deuteronomio
+Giosuè
+Giudici
+Rut
+1 Samuele
+2 Samuele
+1 Re
+2 Re
+1 Cronache
+2 Cronache
+Esdra
+Neemia
+Ester
+Giobbe
+Salmi
+Proverbi
+Ecclesiaste
+Cantico dei Cantici
+Isaia
+Geremia
+Lamentazioni
+Ezechiele
+Daniele
+Osea
+Gioele
+Amos
+Abdia
+Giona
+Michea
+Naum
+Abacuc
+Sofonia
+Aggeo
+Zaccaria
+Malachia
+Matteo
+Marco
+Luca
+Giovanni
+Atti
+Romani
+1 Corinzi
+2 Corinzi
+Galati
+Efesini
+Filippesi
+Colossesi
+1 Tessalonicesi
+2 Tessalonicesi
+1 Timoteo
+2 Timoteo
+Tito
+Filemone
+Ebrei
+Giacomo
+1 Pietro
+2 Pietro
+1 Giovanni
+2 Giovanni
+3 Giovanni
+Giuda
+Apocalisse
+Tobia
+Giuditta
+Sapienza
+Siracide
+Baruc
+1 Maccabei
+2 Maccabei
+@L06
+Rodzaju
+Wyjścia
+Kapłańska
+Liczb
+Powtórzonego Prawa
+Jozuego
+Sędziów
+Rut
+1 Samuela
+2 Samuela
+1 Królewska
+2 Królewska
+1 Kronik
+2 Kronik
+Ezdrasza
+Nehemiasza
+Estery
+Hioba
+Psalmów
+Przysłów
+Kaznodziei
+Pieśń nad Pieśniami
+Izajasza
+Jeremiasza
+Lamentacje
+Ezechiela
+Daniela
+Ozeasza
+Joela
+Amosa
+Abdiasza
+Jonasza
+Micheasza
+Nahuma
+Habakuka
+Sofoniasza
+Aggeusza
+Zachariasza
+Malachiasza
+Mateusza
+Marka
+Łukasza
+Jana
+Dzieje Apostolskie
+Rzymian
+1 Koryntian
+2 Koryntian
+Galatów
+Efezjan
+Filipian
+Kolosan
+1 Tesaloniczan
+2 Tesaloniczan
+1 Tymoteusza
+2 Tymoteusza
+Tytusa
+Filemona
+Hebrajczyków
+Jakuba
+1 Piotra
+2 Piotra
+1 Jana
+2 Jana
+3 Jana
+Judy
+Objawienie
+Tobiasza
+Judyty
+Mądrości
+Syracha
+Barucha
+1 Machabejska
+2 Machabejska
+@L07
+Genesis
+Exodus
+Leviticus
+Numeri
+Deuteronomium
+Jozua
+Richteren
+Ruth
+1 Samuel
+2 Samuel
+1 Koningen
+2 Koningen
+1 Kronieken
+2 Kronieken
+Ezra
+Nehemia
+Esther
+Job
+Psalmen
+Spreuken
+Prediker
+Hooglied
+Jesaja
+Jeremia
+Klaagliederen
+Ezechiël
+Daniël
+Hosea
+Joël
+Amos
+Obadja
+Jona
+Micha
+Nahum
+Habakuk
+Zefanja
+Haggai
+Zacharia
+Maleachi
+Matteüs
+Markus
+Lukas
+Johannes
+Handelingen
+Romeinen
+1 Korintiërs
+2 Korintiërs
+Galaten
+Efeziërs
+Filippenzen
+Kolossenzen
+1 Tessalonicenzen
+2 Tessalonicenzen
+1 Timoteüs
+2 Timoteüs
+Titus
+Filemon
+Hebreeën
+Jakobus
+1 Petrus
+2 Petrus
+1 Johannes
+2 Johannes
+3 Johannes
+Judas
+Openbaring
+Tobit
+Judit
+Wijsheid
+Jezus Sirach
+Baruch
+1 Makkabeeën
+2 Makkabeeën
+@L08
+Geneza
+Exodul
+Leviticul
+Numeri
+Deuteronomul
+Iosua
+Judecători
+Rut
+1 Samuel
+2 Samuel
+1 Împărați
+2 Împărați
+1 Cronici
+2 Cronici
+Ezra
+Neemia
+Estera
+Iov
+Psalmi
+Proverbe
+Eclesiastul
+Cântarea Cântărilor
+Isaia
+Ieremia
+Plângerile
+Ezechiel
+Daniel
+Osea
+Ioel
+Amos
+Obadia
+Iona
+Mica
+Naum
+Habacuc
+Țefania
+Hagai
+Zaharia
+Maleahi
+Matei
+Marcu
+Luca
+Ioan
+Faptele Apostolilor
+Romani
+1 Corinteni
+2 Corinteni
+Galateni
+Efeseni
+Filipeni
+Coloseni
+1 Tesaloniceni
+2 Tesaloniceni
+1 Timotei
+2 Timotei
+Tit
+Filimon
+Evrei
+Iacov
+1 Petru
+2 Petru
+1 Ioan
+2 Ioan
+3 Ioan
+Iuda
+Apocalipsa
+Tobit
+Iudita
+Înțelepciunea
+Isus Sirah
+Baruh
+1 Macabei
+2 Macabei
+@L09
+1 Mózes
+2 Mózes
+3 Mózes
+4 Mózes
+5 Mózes
+Józsué
+Bírák
+Ruth
+1 Sámuel
+2 Sámuel
+1 Királyok
+2 Királyok
+1 Krónika
+2 Krónika
+Ezsdrás
+Nehémiás
+Eszter
+Jób
+Zsoltárok
+Példabeszédek
+Prédikátor
+Énekek éneke
+Ézsaiás
+Jeremiás
+Siralmak
+Ezékiel
+Dániel
+Hóseás
+Jóel
+Ámós
+Abdiás
+Jónás
+Mikeás
+Náhum
+Habakuk
+Sofóniás
+Aggeus
+Zakariás
+Malakiás
+Máté
+Márk
+Lukács
+János
+Apostolok Cselekedetei
+Róma
+1 Korinthus
+2 Korinthus
+Galata
+Efézus
+Filippi
+Kolossé
+1 Thesszalonika
+2 Thesszalonika
+1 Timóteus
+2 Timóteus
+Titusz
+Filemon
+Zsidók
+Jakab
+1 Péter
+2 Péter
+1 János
+2 János
+3 János
+Júdás
+Jelenések
+Tóbiás
+Judit
+Bölcsesség
+Sirák fia
+Báruk
+1 Makkabeusok
+2 Makkabeusok
+@L10
+Genesis
+Exodus
+Leviticus
+Numeri
+Deuteronomium
+Jozue
+Soudců
+Rút
+1 Samuelova
+2 Samuelova
+1 Královská
+2 Královská
+1 Paralipomenon
+2 Paralipomenon
+Ezdráš
+Nehemjáš
+Ester
+Jób
+Žalmy
+Přísloví
+Kazatel
+Píseň písní
+Izajáš
+Jeremjáš
+Pláč
+Ezechiel
+Daniel
+Ozeáš
+Jóel
+Ámos
+Abdijáš
+Jonáš
+Micheáš
+Nahum
+Abakuk
+Sofonjáš
+Ageus
+Zacharjáš
+Malachiáš
+Matouš
+Marek
+Lukáš
+Jan
+Skutky
+Římanům
+1 Korintským
+2 Korintským
+Galatským
+Efezským
+Filipským
+Koloským
+1 Tesalonickým
+2 Tesalonickým
+1 Timoteovi
+2 Timoteovi
+Titovi
+Filemonovi
+Židům
+Jakubův
+1 Petrův
+2 Petrův
+1 Janův
+2 Janův
+3 Janův
+Judův
+Zjevení
+Tóbit
+Júdit
+Moudrost
+Sírachovec
+Báruk
+1 Makabejská
+2 Makabejská
+@L11
+Genezis
+Exodus
+Levitikus
+Numeri
+Deuteronómium
+Jozue
+Sudcov
+Rút
+1 Samuelova
+2 Samuelova
+1 Kráľov
+2 Kráľov
+1 Kroník
+2 Kroník
+Ezdráš
+Nehemiáš
+Ester
+Jób
+Žalmy
+Príslovia
+Kazateľ
+Pieseň piesní
+Izaiáš
+Jeremiáš
+Náreky
+Ezechiel
+Daniel
+Ozeáš
+Joel
+Amos
+Abdiáš
+Jonáš
+Micheáš
+Nahum
+Habakuk
+Sofoniáš
+Aggeus
+Zachariáš
+Malachiáš
+Matúš
+Marek
+Lukáš
+Ján
+Skutky
+Rimanom
+1 Korinťanom
+2 Korinťanom
+Galaťanom
+Efezanom
+Filipanom
+Kolosanom
+1 Solúnčanom
+2 Solúnčanom
+1 Timotejovi
+2 Timotejovi
+Títovi
+Filemonovi
+Hebrejom
+Jakubov
+1 Petrov
+2 Petrov
+1 Jánov
+2 Jánov
+3 Jánov
+Júdov
+Zjavenie
+Tobiáš
+Judita
+Múdrosť
+Sirachovec
+Baruch
+1 Machabejcov
+2 Machabejcov
+@L12
+Postanak
+Izlazak
+Levitski zakonik
+Brojevi
+Ponovljeni zakon
+Jošua
+Suci
+Ruta
+1 Samuelova
+2 Samuelova
+1 Kraljevima
+2 Kraljevima
+1 Ljetopisa
+2 Ljetopisa
+Ezra
+Nehemija
+Estera
+Job
+Psalmi
+Izreke
+Propovjednik
+Pjesma nad pjesmama
+Izaija
+Jeremija
+Tužaljke
+Ezekiel
+Daniel
+Hošea
+Joel
+Amos
+Obadija
+Jona
+Mihej
+Nahum
+Habakuk
+Sefanija
+Hagaj
+Zaharija
+Malahija
+Matej
+Marko
+Luka
+Ivan
+Djela apostolska
+Rimljanima
+1 Korinćanima
+2 Korinćanima
+Galaćanima
+Efežanima
+Filipljanima
+Kološanima
+1 Solunjanima
+2 Solunjanima
+1 Timoteju
+2 Timoteju
+Titu
+Filemonu
+Hebrejima
+Jakovljeva
+1 Petrova
+2 Petrova
+1 Ivanova
+2 Ivanova
+3 Ivanova
+Judina
+Otkrivenje
+Tobija
+Judita
+Mudrost
+Sirah
+Baruh
+1 Makabejcima
+2 Makabejcima
+@L13
+Postanje
+Izlazak
+Levitska
+Brojevi
+Ponovljeni zakoni
+Isus Navin
+Sudije
+Ruta
+1 Samuilova
+2 Samuilova
+1 Carevima
+2 Carevima
+1 Dnevnika
+2 Dnevnika
+Jezdra
+Nemija
+Jestira
+Jov
+Psalmi
+Priče
+Propovednik
+Pesma nad pesmama
+Isaija
+Jeremija
+Plač Jeremijin
+Jezekilj
+Danilo
+Osija
+Joil
+Amos
+Avdija
+Jona
+Mihej
+Naum
+Avakum
+Sofonija
+Agej
+Zaharija
+Malahija
+Matej
+Marko
+Luka
+Jovan
+Dela apostolska
+Rimljanima
+1 Korinćanima
+2 Korinćanima
+Galatima
+Efescima
+Filipljanima
+Kološanima
+1 Solunjanima
+2 Solunjanima
+1 Timoteju
+2 Timoteju
+Titu
+Filimonu
+Jevrejima
+Jakovljeva
+1 Petrova
+2 Petrova
+1 Jovanova
+2 Jovanova
+3 Jovanova
+Judina
+Otkrivenje
+Tovija
+Judita
+Premudrosti
+Sirah
+Varuh
+1 Makavejska
+2 Makavejska
+@L14
+1 Mojzesova
+2 Mojzesova
+3 Mojzesova
+4 Mojzesova
+5 Mojzesova
+Jozue
+Sodniki
+Ruta
+1 Samuelova
+2 Samuelova
+1 Kraljev
+2 Kraljev
+1 Kroniška
+2 Kroniška
+Ezra
+Nehemija
+Estera
+Job
+Psalmi
+Pregovori
+Pridigar
+Visoka pesem
+Izaija
+Jeremija
+Žalostinke
+Ezekiel
+Daniel
+Ozej
+Joel
+Amos
+Abdija
+Jona
+Mihej
+Nahum
+Habakuk
+Sofonija
+Agej
+Zaharija
+Malahija
+Matej
+Marko
+Luka
+Janez
+Apostolska dela
+Rimljanom
+1 Korinčanom
+2 Korinčanom
+Galačanom
+Efežanom
+Filipljanom
+Kološanom
+1 Tesaloničanom
+2 Tesaloničanom
+1 Timoteju
+2 Timoteju
+Titu
+Filemonu
+Hebrejcem
+Jakobovo
+1 Petrovo
+2 Petrovo
+1 Janezovo
+2 Janezovo
+3 Janezovo
+Judovo
+Razodetje
+Tobit
+Judita
+Modrost
+Sirah
+Baruh
+1 Makabejcev
+2 Makabejcev
+@L15
+1 Moseboken
+2 Moseboken
+3 Moseboken
+4 Moseboken
+5 Moseboken
+Josua
+Domarboken
+Rut
+1 Samuelsboken
+2 Samuelsboken
+1 Kungaboken
+2 Kungaboken
+1 Krönikeboken
+2 Krönikeboken
+Esra
+Nehemja
+Ester
+Job
+Psaltaren
+Ordspråksboken
+Predikaren
+Höga Visan
+Jesaja
+Jeremia
+Klagovisorna
+Hesekiel
+Daniel
+Hosea
+Joel
+Amos
+Obadja
+Jona
+Mika
+Nahum
+Habackuk
+Sefanja
+Haggai
+Sakarja
+Malaki
+Matteus
+Markus
+Lukas
+Johannes
+Apostlagärningarna
+Romarbrevet
+1 Korinthierbrevet
+2 Korinthierbrevet
+Galaterbrevet
+Efesierbrevet
+Filipperbrevet
+Kolosserbrevet
+1 Thessalonikerbrevet
+2 Thessalonikerbrevet
+1 Timotheosbrevet
+2 Timotheosbrevet
+Titusbrevet
+Filemonbrevet
+Hebreerbrevet
+Jakobs brev
+1 Petrusbrevet
+2 Petrusbrevet
+1 Johannesbrevet
+2 Johannesbrevet
+3 Johannesbrevet
+Judas brev
+Uppenbarelseboken
+Tobit
+Judit
+Salomos vishet
+Syrak
+Baruk
+1 Mackabeerboken
+2 Mackabeerboken
+@L16
+1 Mosebok
+2 Mosebok
+3 Mosebok
+4 Mosebok
+5 Mosebok
+Josva
+Dommerne
+Rut
+1 Samuel
+2 Samuel
+1 Kongebok
+2 Kongebok
+1 Krønikebok
+2 Krønikebok
+Esra
+Nehemja
+Ester
+Job
+Salmene
+Ordspråkene
+Forkynneren
+Høysangen
+Jesaja
+Jeremia
+Klagesangene
+Esekiel
+Daniel
+Hosea
+Joel
+Amos
+Obadja
+Jona
+Mika
+Nahum
+Habakkuk
+Sefanja
+Haggai
+Sakarja
+Malaki
+Matteus
+Markus
+Lukas
+Johannes
+Apostlenes gjerninger
+Romerne
+1 Korinter
+2 Korinter
+Galaterne
+Efeserne
+Filipperne
+Kolosserne
+1 Tessaloniker
+2 Tessaloniker
+1 Timoteus
+2 Timoteus
+Titus
+Filemon
+Hebreerne
+Jakob
+1 Peter
+2 Peter
+1 Johannes
+2 Johannes
+3 Johannes
+Judas
+Åpenbaringen
+Tobit
+Judit
+Visdommen
+Sirak
+Baruk
+1 Makkabeerbok
+2 Makkabeerbok
+@L17
+1 Mosebog
+2 Mosebog
+3 Mosebog
+4 Mosebog
+5 Mosebog
+Josva
+Dommerne
+Rut
+1 Samuel
+2 Samuel
+1 Kongebog
+2 Kongebog
+1 Krønikebog
+2 Krønikebog
+Ezra
+Nehemias
+Ester
+Job
+Salmerne
+Ordsprogene
+Prædikeren
+Højsangen
+Esajas
+Jeremias
+Klagesangene
+Ezekiel
+Daniel
+Hoseas
+Joel
+Amos
+Obadias
+Jonas
+Mika
+Nahum
+Habakkuk
+Sefanias
+Haggaj
+Zakarias
+Malakias
+Matthæus
+Markus
+Lukas
+Johannes
+Apostlenes Gerninger
+Romerne
+1 Korinther
+2 Korinther
+Galaterne
+Efeserne
+Filipperne
+Kolossenserne
+1 Thessaloniker
+2 Thessaloniker
+1 Timotheus
+2 Timotheus
+Titus
+Filemon
+Hebræerne
+Jakob
+1 Peter
+2 Peter
+1 Johannes
+2 Johannes
+3 Johannes
+Judas
+Åbenbaringen
+Tobit
+Judit
+Visdommen
+Sirak
+Baruk
+1 Makkabæerbog
+2 Makkabæerbog
+@L18
+1 Mooseksen kirja
+2 Mooseksen kirja
+3 Mooseksen kirja
+4 Mooseksen kirja
+5 Mooseksen kirja
+Joosua
+Tuomarien kirja
+Ruut
+1 Samuelin kirja
+2 Samuelin kirja
+1 Kuninkaiden kirja
+2 Kuninkaiden kirja
+1 Aikakirja
+2 Aikakirja
+Esra
+Nehemia
+Ester
+Job
+Psalmit
+Sananlaskut
+Saarnaaja
+Laulujen laulu
+Jesaja
+Jeremia
+Valitusvirret
+Hesekiel
+Daniel
+Hoosea
+Jooel
+Aamos
+Obadja
+Joona
+Miika
+Naahum
+Habakuk
+Sefanja
+Haggai
+Sakarja
+Malakia
+Matteus
+Markus
+Luukas
+Johannes
+Apostolien teot
+Roomalaiskirje
+1 Korinttilaiskirje
+2 Korinttilaiskirje
+Galatalaiskirje
+Efesolaiskirje
+Filippiläiskirje
+Kolossalaiskirje
+1 Tessalonikalaiskirje
+2 Tessalonikalaiskirje
+1 Timoteuskirje
+2 Timoteuskirje
+Tituskirje
+Filemonkirje
+Heprealaiskirje
+Jaakobin kirje
+1 Pietarin kirja
+2 Pietarin kirja
+1 Johanneksen kirje
+2 Johanneksen kirje
+3 Johanneksen kirje
+Juudaan kirje
+Ilmestyskirja
+Tobit
+Judit
+Viisauden kirja
+Siirak
+Baaruk
+1 Makkabilaiskirja
+2 Makkabilaiskirja
+@L19
+1 Mozus
+2 Mozus
+3 Mozus
+4 Mozus
+5 Mozus
+Jozuas
+Soģu
+Rutes
+1 Samuēla
+2 Samuēla
+1 Ķēniņu
+2 Ķēniņu
+1 Laiku
+2 Laiku
+Ezras
+Nehemijas
+Esteres
+Ījaba
+Psalmi
+Salamana pamācības
+Salamans Mācītājs
+Augstā Dziesma
+Jesajas
+Jeremijas
+Raudu Dziesmas
+Ecēhiēla
+Daniēla
+Hozejas
+Joēla
+Āmosa
+Obadjas
+Jonas
+Mihas
+Nahuma
+Habakuka
+Cefanjas
+Hagaja
+Caharijas
+Maleahija
+Mateja
+Marka
+Lūkas
+Jāņa
+Apustuļu darbi
+Romiešiem
+1 Korintiešiem
+2 Korintiešiem
+Galatiešiem
+Efeziešiem
+Filipiešiem
+Kolosiešiem
+1 Tesaloniķiešiem
+2 Tesaloniķiešiem
+1 Timotejam
+2 Timotejam
+Titam
+Filemonam
+Ebrejiem
+Jēkaba
+1 Pētera
+2 Pētera
+1 Jāņa
+2 Jāņa
+3 Jāņa
+Jūdas
+Atklāsmes
+Tobita
+Judītes
+Gudrības
+Sīraha
+Bāruha
+1 Makabeju
+2 Makabeju
+@L20
+Pradžios
+Išėjimo
+Kunigų
+Skaičių
+Pakartoto Įstatymo
+Jozuės
+Teisėjų
+Rutos
+1 Samuelio
+2 Samuelio
+1 Karalių
+2 Karalių
+1 Metraščių
+2 Metraščių
+Ezros
+Nehemijo
+Esteros
+Jobo
+Psalmynas
+Patarlių
+Mokytojo
+Giesmių giesmė
+Izaijo
+Jeremijo
+Raudų
+Ezechielio
+Danieliaus
+Ozėjo
+Joelio
+Amoso
+Abdijo
+Jonos
+Michėjo
+Nahumo
+Habakuko
+Sofonijo
+Agėjo
+Zacharijo
+Malachijo
+Mato
+Morkaus
+Luko
+Jono
+Apaštalų darbai
+Romiečiams
+1 Korintiečiams
+2 Korintiečiams
+Galatams
+Efeziečiams
+Filipiečiams
+Kolosiečiams
+1 Tesalonikiečiams
+2 Tesalonikiečiams
+1 Timotiejui
+2 Timotiejui
+Titui
+Filemonui
+Hebrajams
+Jokūbo
+1 Petro
+2 Petro
+1 Jono
+2 Jono
+3 Jono
+Judo
+Apreiškimas
+Tobito
+Juditos
+Išminties
+Siracido
+Barucho
+1 Makabiejų
+2 Makabiejų
+@L21
+1 Moosese
+2 Moosese
+3 Moosese
+4 Moosese
+5 Moosese
+Joosua
+Kohtumõistjate
+Rutt
+1 Saamueli
+2 Saamueli
+1 Kuningate
+2 Kuningate
+1 Ajaraamat
+2 Ajaraamat
+Esra
+Nehemja
+Ester
+Iiob
+Psalmid
+Õpetussõnad
+Koguja
+Ülemlaul
+Jesaja
+Jeremija
+Nutulaulud
+Hesekiel
+Taaniel
+Hoosea
+Joel
+Aamos
+Obadja
+Joona
+Miika
+Nahum
+Habakuk
+Sefanja
+Haggai
+Sakarja
+Malakia
+Matteuse
+Markuse
+Luuka
+Johannese
+Apostlite teod
+Roomlastele
+1 Korintlastele
+2 Korintlastele
+Galaatlastele
+Efeslastele
+Filiplastele
+Koloslastele
+1 Tessalooniklastele
+2 Tessalooniklastele
+1 Timoteosele
+2 Timoteosele
+Tiitusele
+Fileemonile
+Heebrealastele
+Jaakobuse
+1 Peetruse
+2 Peetruse
+1 Johannese
+2 Johannese
+3 Johannese
+Juuda
+Ilmutus
+Toobiti
+Juuditi
+Tarkuseraamat
+Siiraki
+Baaruki
+1 Makabeide
+2 Makabeide
+@L22
+Gènesi
+Èxode
+Levític
+Nombres
+Deuteronomi
+Josuè
+Jutges
+Rut
+1 Samuel
+2 Samuel
+1 Reis
+2 Reis
+1 Cròniques
+2 Cròniques
+Esdres
+Nehemies
+Ester
+Job
+Salms
+Proverbis
+Eclesiastès
+Càntic dels Càntics
+Isaïes
+Jeremies
+Lamentacions
+Ezequiel
+Daniel
+Osees
+Joel
+Amós
+Abdies
+Jonàs
+Miquees
+Nahum
+Habacuc
+Sofonies
+Ageu
+Zacaries
+Malaquies
+Mateu
+Marc
+Lluc
+Joan
+Fets dels Apòstols
+Romans
+1 Corintis
+2 Corintis
+Gàlates
+Efesis
+Filipencs
+Colossencs
+1 Tessalonicencs
+2 Tessalonicencs
+1 Timoteu
+2 Timoteu
+Titus
+Filemó
+Hebreus
+Jaume
+1 Pere
+2 Pere
+1 Joan
+2 Joan
+3 Joan
+Judes
+Apocalipsi
+Tobies
+Judit
+Saviesa
+Siràcida
+Baruc
+1 Macabeus
+2 Macabeus
+@L23
+Бытие
+Исход
+Левит
+Числа
+Второзаконие
+Иисус Навин
+Судьи
+Руфь
+1 Царств
+2 Царств
+3 Царств
+4 Царств
+1 Паралипоменон
+2 Паралипоменон
+Ездра
+Неемия
+Есфирь
+Иов
+Псалтирь
+Притчи
+Екклесиаст
+Песня Песней
+Исаия
+Иеремия
+Плач Иеремии
+Иезекииль
+Даниил
+Осия
+Иоиль
+Амос
+Авдий
+Иона
+Михей
+Наум
+Аввакум
+Софония
+Аггей
+Захария
+Малахия
+Матфея
+Марка
+Луки
+Иоанна
+Деяния
+Римлянам
+1 Коринфянам
+2 Коринфянам
+Галатам
+Ефесянам
+Филиппийцам
+Колоссянам
+1 Фессалоникийцам
+2 Фессалоникийцам
+1 Тимофею
+2 Тимофею
+Титу
+Филимону
+Евреям
+Иакова
+1 Петра
+2 Петра
+1 Иоанна
+2 Иоанна
+3 Иоанна
+Иуды
+Откровение
+Товит
+Иудифь
+Премудрость Соломона
+Сирах
+Варух
+1 Маккавейская
+2 Маккавейская
+@L24
+Буття
+Вихід
+Левит
+Числа
+Повторення Закону
+Ісус Навин
+Судді
+Рут
+1 Самуїлова
+2 Самуїлова
+1 Царів
+2 Царів
+1 Хроніки
+2 Хроніки
+Ездра
+Неемія
+Естер
+Йов
+Псалми
+Приповісті
+Екклезіяст
+Пісня над піснями
+Ісая
+Єремія
+Плач Єремії
+Єзекіїль
+Даниїл
+Осія
+Йоїл
+Амос
+Овдій
+Йона
+Михей
+Наум
+Авакум
+Софонія
+Огій
+Захарія
+Малахія
+Матвія
+Марка
+Луки
+Івана
+Дії
+Римлян
+1 Коринтян
+2 Коринтян
+Галатів
+Ефесян
+Филипян
+Колоссян
+1 Солунян
+2 Солунян
+1 Тимофія
+2 Тимофія
+Тита
+Филимона
+Євреїв
+Якова
+1 Петра
+2 Петра
+1 Івана
+2 Івана
+3 Івана
+Юди
+Об'явлення
+Товит
+Юдит
+Премудрості
+Сираха
+Варуха
+1 Макавеїв
+2 Макавеїв
+@L25
+Битие
+Изход
+Левит
+Числа
+Второзаконие
+Исус Навин
+Съдии
+Рут
+1 Царе
+2 Царе
+3 Царе
+4 Царе
+1 Летописи
+2 Летописи
+Ездра
+Неемия
+Естир
+Йов
+Псалми
+Притчи
+Еклисиаст
+Песен на песните
+Исая
+Еремия
+Плач Еремиев
+Езекиил
+Даниил
+Осия
+Иоил
+Амос
+Авдий
+Иона
+Михей
+Наум
+Авакум
+Софония
+Агей
+Захария
+Малахия
+Матей
+Марко
+Лука
+Йоан
+Деяния
+Римляни
+1 Коринтяни
+2 Коринтяни
+Галатяни
+Ефесяни
+Филипяни
+Колосяни
+1 Солунци
+2 Солунци
+1 Тимотей
+2 Тимотей
+Тит
+Филимон
+Евреи
+Яков
+1 Петър
+2 Петър
+1 Йоан
+2 Йоан
+3 Йоан
+Юда
+Откровение
+Товит
+Юдит
+Премъдрост
+Сирах
+Варух
+1 Макавеи
+2 Макавеи
+@L26
+Yaratılış
+Mısır'dan Çıkış
+Levililer
+Çölde Sayım
+Yasa'nın Tekrarı
+Yeşu
+Hakimler
+Rut
+1 Samuel
+2 Samuel
+1 Krallar
+2 Krallar
+1 Tarihler
+2 Tarihler
+Ezra
+Nehemya
+Ester
+Eyüp
+Mezmurlar
+Özdeyişler
+Vaiz
+Ezgiler Ezgisi
+Yeşaya
+Yeremya
+Ağıtlar
+Hezekiel
+Daniel
+Hoşea
+Yoel
+Amos
+Ovadya
+Yunus
+Mika
+Nahum
+Habakkuk
+Sefanya
+Hagay
+Zekeriya
+Malaki
+Matta
+Markos
+Luka
+Yuhanna
+Elçilerin İşleri
+Romalılar
+1 Korintliler
+2 Korintliler
+Galatyalılar
+Efesliler
+Filipililer
+Koloseliler
+1 Selanikliler
+2 Selanikliler
+1 Timoteos
+2 Timoteos
+Titus
+Filimon
+İbraniler
+Yakup
+1 Petrus
+2 Petrus
+1 Yuhanna
+2 Yuhanna
+3 Yuhanna
+Yahuda
+Vahiy
+Tobit
+Yudit
+Bilgelik
+Sirak
+Baruk
+1 Makabeler
+2 Makabeler
+@L27
+Genesis
+Exodo
+Levitico
+Mga Bilang
+Deuteronomio
+Josue
+Mga Hukom
+Rut
+1 Samuel
+2 Samuel
+1 Mga Hari
+2 Mga Hari
+1 Cronica
+2 Cronica
+Ezra
+Nehemias
+Ester
+Job
+Mga Awit
+Mga Kawikaan
+Eclesiastes
+Awit ni Solomon
+Isaias
+Jeremias
+Mga Panaghoy
+Ezekiel
+Daniel
+Oseas
+Joel
+Amos
+Obadias
+Jonas
+Mikas
+Nahum
+Habakuk
+Sofonias
+Hagai
+Zacarias
+Malakias
+Mateo
+Marcos
+Lucas
+Juan
+Mga Gawa
+Roma
+1 Corinto
+2 Corinto
+Galacia
+Efeso
+Filipos
+Colosas
+1 Tesalonica
+2 Tesalonica
+1 Timoteo
+2 Timoteo
+Tito
+Filemon
+Hebreo
+Santiago
+1 Pedro
+2 Pedro
+1 Juan
+2 Juan
+3 Juan
+Judas
+Pahayag
+Tobit
+Judit
+Karunungan
+Sirac
+Baruc
+1 Macabeo
+2 Macabeo
+@L28
+Genesis
+Exodo
+Levitico
+Mga Numero
+Deuteronomio
+Josue
+Mga Maghuhukom
+Rut
+1 Samuel
+2 Samuel
+1 Mga Hari
+2 Mga Hari
+1 Cronicas
+2 Cronicas
+Esdras
+Nehemias
+Ester
+Job
+Mga Salmo
+Mga Proverbio
+Ecclesiastes
+Awit ni Salomon
+Isaias
+Jeremias
+Mga Pagminatay
+Ezequiel
+Daniel
+Oseas
+Joel
+Amos
+Abdias
+Jonas
+Miqueas
+Nahum
+Habacuc
+Sofonias
+Hageo
+Zacarias
+Malaquias
+Mateo
+Marcos
+Lucas
+Juan
+Mga Buhat
+Roma
+1 Corinto
+2 Corinto
+Galacia
+Efeso
+Filipos
+Colosas
+1 Tesalonica
+2 Tesalonica
+1 Timoteo
+2 Timoteo
+Tito
+Filemon
+Hebreo
+Santiago
+1 Pedro
+2 Pedro
+1 Juan
+2 Juan
+3 Juan
+Judas
+Pinadayag
+Tobit
+Judit
+Kaalam
+Sirac
+Baruc
+1 Macabeo
+2 Macabeo
+@L29
+Genesis
+Exodo
+Levitico
+Mga Numero
+Deuteronomio
+Josue
+Mga Hukom
+Rut
+1 Samuel
+2 Samuel
+1 Mga Hari
+2 Mga Hari
+1 Cronica
+2 Cronica
+Esdras
+Nehemias
+Ester
+Job
+Mga Salmo
+Mga Hulubaton
+Manugwali
+Ambahanon ni Solomon
+Isaias
+Jeremias
+Mga Panalambiton
+Ezequiel
+Daniel
+Oseas
+Joel
+Amos
+Obadias
+Jonas
+Miqueas
+Nahum
+Habacuc
+Sofonias
+Hageo
+Zacarias
+Malaquias
+Mateo
+Marcos
+Lucas
+Juan
+Mga Binuhatan
+Roma
+1 Corinto
+2 Corinto
+Galacia
+Efeso
+Filipos
+Colosas
+1 Tesalonica
+2 Tesalonica
+1 Timoteo
+2 Timoteo
+Tito
+Filemon
+Hebreo
+Santiago
+1 Pedro
+2 Pedro
+1 Juan
+2 Juan
+3 Juan
+Judas
+Bugna
+Tobit
+Judit
+Kaalam
+Sirac
+Baruc
+1 Macabeo
+2 Macabeo
+@L30
+Genesis
+Exodo
+Levitico
+Numeros
+Deuteronomio
+Josue
+Uk-ukom
+Rut
+1 Samuel
+2 Samuel
+1 Ar-ari
+2 Ar-ari
+1 Cronicas
+2 Cronicas
+Esdras
+Nehemias
+Ester
+Job
+Salmo
+Proverbio
+Eclesiastes
+Kanta ni Solomon
+Isaias
+Jeremias
+Dung-aw
+Ezequiel
+Daniel
+Oseas
+Joel
+Amos
+Abdias
+Jonas
+Mikias
+Nahum
+Habakuk
+Sofonias
+Hageo
+Zakarias
+Malakias
+Mateo
+Marcos
+Lucas
+Juan
+Aramid
+Roma
+1 Corinto
+2 Corinto
+Galacia
+Efeso
+Filipos
+Colosas
+1 Tesalonica
+2 Tesalonica
+1 Timoteo
+2 Timoteo
+Tito
+Filemon
+Hebreo
+Santiago
+1 Pedro
+2 Pedro
+1 Juan
+2 Juan
+3 Juan
+Judas
+Apocalipsis
+Tobit
+Judit
+Sirib
+Sirac
+Baruc
+1 Macabeo
+2 Macabeo
+@L31
+Genesis
+Exodo
+Levitico
+Mga Ihap
+Deuteronomio
+Josue
+Mga Hukom
+Rut
+1 Samuel
+2 Samuel
+1 Hadi
+2 Hadi
+1 Cronicas
+2 Cronicas
+Esdras
+Nehemias
+Ester
+Job
+Mga Salmo
+Mga Proverbio
+Eclesiastes
+Kanta ni Solomon
+Isaias
+Jeremias
+Mga Pagtangis
+Ezequiel
+Daniel
+Oseas
+Joel
+Amos
+Obadias
+Jonas
+Micas
+Nahum
+Habacuc
+Sofonias
+Hageo
+Zacarias
+Malaquias
+Mateo
+Marcos
+Lucas
+Juan
+Mga Buhat
+Roma
+1 Corinto
+2 Corinto
+Galacia
+Efeso
+Filipos
+Colosas
+1 Tesalonica
+2 Tesalonica
+1 Timoteo
+2 Timoteo
+Tito
+Filemon
+Hebreo
+Santiago
+1 Pedro
+2 Pedro
+1 Juan
+2 Juan
+3 Juan
+Judas
+Pahayag
+Tobit
+Judit
+Kaaram
+Sirac
+Baruc
+1 Macabeo
+2 Macabeo
+@L32
+Kejadian
+Keluaran
+Imamat
+Bilangan
+Ulangan
+Yosua
+Hakim-Hakim
+Rut
+1 Samuel
+2 Samuel
+1 Raja-Raja
+2 Raja-Raja
+1 Tawarikh
+2 Tawarikh
+Ezra
+Nehemia
+Ester
+Ayub
+Mazmur
+Amsal
+Pengkhotbah
+Kidung Agung
+Yesaya
+Yeremia
+Ratapan
+Yehezkiel
+Daniel
+Hosea
+Yoel
+Amos
+Obaja
+Yunus
+Mikha
+Nahum
+Habakuk
+Zefanya
+Hagai
+Zakharia
+Maleakhi
+Matius
+Markus
+Lukas
+Yohanes
+Kisah Para Rasul
+Roma
+1 Korintus
+2 Korintus
+Galatia
+Efesus
+Filipi
+Kolose
+1 Tesalonika
+2 Tesalonika
+1 Timotius
+2 Timotius
+Titus
+Filemon
+Ibrani
+Yakobus
+1 Petrus
+2 Petrus
+1 Yohanes
+2 Yohanes
+3 Yohanes
+Yudas
+Wahyu
+Tobit
+Yudit
+Kebijaksanaan
+Sirakh
+Barukh
+1 Makabe
+2 Makabe
+@L33
+Kejadian
+Keluaran
+Imamat
+Bilangan
+Ulangan
+Yosua
+Hakim-Hakim
+Rut
+1 Samuel
+2 Samuel
+1 Raja-Raja
+2 Raja-Raja
+1 Tawarikh
+2 Tawarikh
+Ezra
+Nehemia
+Ester
+Ayub
+Mazmur
+Amsal
+Pengkhutbah
+Kidung Agung
+Yesaya
+Yeremia
+Ratapan
+Yehezkiel
+Daniel
+Hosea
+Yoel
+Amos
+Obaja
+Yunus
+Mikha
+Nahum
+Habakuk
+Zefanya
+Hagai
+Zakharia
+Maleakhi
+Matius
+Markus
+Lukas
+Yohanes
+Kisah Rasul-Rasul
+Roma
+1 Korintus
+2 Korintus
+Galatia
+Efesus
+Filipi
+Kolose
+1 Tesalonika
+2 Tesalonika
+1 Timotius
+2 Timotius
+Titus
+Filemon
+Ibrani
+Yakobus
+1 Petrus
+2 Petrus
+1 Yohanes
+2 Yohanes
+3 Yohanes
+Yudas
+Wahyu
+Tobit
+Yudit
+Kebijaksanaan
+Sirakh
+Barukh
+1 Makabe
+2 Makabe
+@L34
+Sáng Thế Ký
+Xuất Ê-díp-tô Ký
+Lê-vi Ký
+Dân Số Ký
+Phục Truyền Luật Lệ Ký
+Giô-suê
+Các Quan Xét
+Ru-tơ
+1 Sa-mu-ên
+2 Sa-mu-ên
+1 Các Vua
+2 Các Vua
+1 Sử Ký
+2 Sử Ký
+E-xơ-ra
+Nê-hê-mi
+Ê-xơ-tê
+Gióp
+Thi Thiên
+Châm Ngôn
+Truyền Đạo
+Nhã Ca
+Ê-sai
+Giê-rê-mi
+Ca Thương
+Ê-xê-chi-ên
+Đa-ni-ên
+Ô-sê
+Giô-ên
+A-mốt
+Áp-đia
+Giô-na
+Mi-chê
+Na-hum
+Ha-ba-cúc
+Sô-phô-ni
+A-ghê
+Xa-cha-ri
+Ma-la-chi
+Ma-thi-ơ
+Mác
+Lu-ca
+Giăng
+Công Vụ Các Sứ Đồ
+Rô-ma
+1 Cô-rinh-tô
+2 Cô-rinh-tô
+Ga-la-ti
+Ê-phê-sô
+Phi-líp
+Cô-lô-se
+1 Tê-sa-lô-ni-ca
+2 Tê-sa-lô-ni-ca
+1 Ti-mô-thê
+2 Ti-mô-thê
+Tít
+Phi-lê-môn
+Hê-bơ-rơ
+Gia-cơ
+1 Phi-e-rơ
+2 Phi-e-rơ
+1 Giăng
+2 Giăng
+3 Giăng
+Giu-đe
+Khải Huyền
+Tô-bi-a
+Giu-đít
+Khôn Ngoan
+Huấn Ca
+Ba-rúc
+1 Ma-ca-bê
+2 Ma-ca-bê
+@L35
+Mwanzo
+Kutoka
+Mambo ya Walawi
+Hesabu
+Kumbukumbu la Torati
+Yoshua
+Waamuzi
+Ruthu
+1 Samweli
+2 Samweli
+1 Wafalme
+2 Wafalme
+1 Mambo ya Nyakati
+2 Mambo ya Nyakati
+Ezra
+Nehemia
+Esta
+Ayubu
+Zaburi
+Mithali
+Mhubiri
+Wimbo Ulio Bora
+Isaya
+Yeremia
+Maombolezo
+Ezekieli
+Danieli
+Hosea
+Yoeli
+Amosi
+Obadia
+Yona
+Mika
+Nahumu
+Habakuki
+Sefania
+Hagai
+Zekaria
+Malaki
+Mathayo
+Marko
+Luka
+Yohana
+Matendo
+Warumi
+1 Wakorintho
+2 Wakorintho
+Wagalatia
+Waefeso
+Wafilipi
+Wakolosai
+1 Wathesalonike
+2 Wathesalonike
+1 Timotheo
+2 Timotheo
+Tito
+Filemoni
+Waebrania
+Yakobo
+1 Petro
+2 Petro
+1 Yohana
+2 Yohana
+3 Yohana
+Yuda
+Ufunuo
+Tobiti
+Yudithi
+Hekima
+Yoshua bin Sira
+Baruku
+1 Wamakabayo
+2 Wamakabayo
+@L36
+Genesis
+Eksodus
+Levitikus
+Numeri
+Deuteronomium
+Josua
+Rigters
+Rut
+1 Samuel
+2 Samuel
+1 Konings
+2 Konings
+1 Kronieke
+2 Kronieke
+Esra
+Nehemia
+Ester
+Job
+Psalms
+Spreuke
+Prediker
+Hooglied
+Jesaja
+Jeremia
+Klaagliedere
+Esegiël
+Daniël
+Hosea
+Joël
+Amos
+Obadja
+Jona
+Miga
+Nahum
+Habakuk
+Sefanja
+Haggai
+Sagaria
+Maleagi
+Matteus
+Markus
+Lukas
+Johannes
+Handelinge
+Romeine
+1 Korintiërs
+2 Korintiërs
+Galasiërs
+Efesiërs
+Filippense
+Kolossense
+1 Tessalonisense
+2 Tessalonisense
+1 Timoteus
+2 Timoteus
+Titus
+Filemon
+Hebreërs
+Jakobus
+1 Petrus
+2 Petrus
+1 Johannes
+2 Johannes
+3 Johannes
+Judas
+Openbaring
+Tobit
+Judit
+Wysheid
+Sirag
+Barug
+1 Makkabeërs
+2 Makkabeërs
+@L37
+Gẹnẹsisi
+Ẹkisodu
+Lefitiku
+Numeri
+Deuteronomi
+Joṣua
+Onidajọ
+Rutu
+1 Samuẹli
+2 Samuẹli
+1 Awọn Ọba
+2 Awọn Ọba
+1 Kronika
+2 Kronika
+Ẹsira
+Nehemiah
+Ẹsita
+Jobu
+Saamu
+Owe
+Oniwaasu
+Orin Solomọni
+Isaiah
+Jeremiah
+Ẹkún Jeremiah
+Esekieli
+Daniẹli
+Hosea
+Joẹli
+Amosi
+Obadiah
+Jona
+Mika
+Nahumu
+Habakuku
+Sefaniah
+Hagai
+Sekariah
+Malaki
+Matteu
+Maaku
+Luku
+Johanu
+Iṣe Awọn Aposteli
+Romu
+1 Kọrinti
+2 Kọrinti
+Galatia
+Efesu
+Filipi
+Kolose
+1 Tẹsalonika
+2 Tẹsalonika
+1 Timoteu
+2 Timoteu
+Titu
+Filemoni
+Heberu
+Jakọbu
+1 Peteru
+2 Peteru
+1 Johanu
+2 Johanu
+3 Johanu
+Juda
+Ifihan
+Tobit
+Judith
+Ọgbọn
+Sirach
+Baruch
+1 Makabiu
+2 Makabiu
+@L38
+Jenesis
+Ọpụpụ
+Levitikọs
+Ọnụ Ọgụgụ
+Deuterọnọmi
+Jọshụa
+Ndị Ikpe
+Rut
+1 Samuel
+2 Samuel
+1 Ndị Eze
+2 Ndị Eze
+1 Ihe E Mere
+2 Ihe E Mere
+Ezra
+Nehemaịa
+Esta
+Job
+Abụ Ọma
+Ilu
+Ekliziastis
+Abụ nke Sọlọmọn
+Aịsaịa
+Jeremaịa
+Abụ Ákwá
+Ezikiel
+Daniel
+Hosia
+Joel
+Emọs
+Ọbadaịa
+Jona
+Maịka
+Nehọm
+Habakọk
+Zefanaịa
+Hagaị
+Zekaraịa
+Malakaị
+Matiu
+Mak
+Luk
+Jọn
+Ọrụ Ndị Ozi
+Ndị Rom
+1 Ndị Kọrịnt
+2 Ndị Kọrịnt
+Ndị Galetia
+Ndị Efesọs
+Ndị Filipaị
+Ndị Kọlọsi
+1 Ndị Tesalọnaịka
+2 Ndị Tesalọnaịka
+1 Timọti
+2 Timọti
+Taịtọs
+Faịlimọn
+Ndị Hibru
+Jemes
+1 Pita
+2 Pita
+1 Jọn
+2 Jọn
+3 Jọn
+Jud
+Mkpughe
+Tobit
+Judit
+Amamihe
+Saịrak
+Barọk
+1 Makabi
+2 Makabi
+@L39
+UGenesise
+U-Eksodusi
+ULevitikusi
+UNumeri
+UDuteronomi
+UJoshuwa
+Abahluleli
+URuthe
+1 USamuweli
+2 USamuweli
+1 Amakhosi
+2 Amakhosi
+1 IziKronike
+2 IziKronike
+U-Ezra
+UNehemiya
+U-Esteri
+UJobe
+AmaHubo
+IzAga
+UmShumayeli
+IsiHlabelelo seziHlabelelo
+U-Isaya
+UJeremiya
+IsiLilo
+UHezekeli
+UDaniyeli
+UHoseya
+UJoweli
+U-Amose
+U-Obadiya
+UJona
+UMika
+UNahume
+UHabakuki
+UZefaniya
+UHagayi
+UZakariya
+UMalaki
+UMathewu
+UMarku
+ULuka
+UJohane
+IzEnzo
+AmaRoma
+1 Korinte
+2 Korinte
+Galathiya
+Efesu
+Filipi
+Kolose
+1 Thesalonika
+2 Thesalonika
+1 Thimothewu
+2 Thimothewu
+UThithu
+UFilemoni
+Heberu
+UJakobe
+1 Petru
+2 Petru
+1 Johane
+2 Johane
+3 Johane
+UJuda
+IsAmbulo
+UTobiti
+UJudithi
+Ukuhlakanipha
+USiraki
+UBaruki
+1 Makabi
+2 Makabi
+@L40
+Genesisi
+Ekisodo
+Revitiko
+Numeri
+Duteronomio
+Joshua
+Vatongi
+Rute
+1 Samueri
+2 Samueri
+1 Madzimambo
+2 Madzimambo
+1 Makoronike
+2 Makoronike
+Ezra
+Nehemia
+Esteri
+Jobho
+Mapisarema
+Zvirevo
+Muparidzi
+Rwiyo rwaSoromoni
+Isaya
+Jeremia
+Mariro
+Ezekieri
+Danieri
+Hosea
+Joeri
+Amosi
+Obhadhia
+Jona
+Mika
+Nahumu
+Habhakuki
+Zefania
+Hagai
+Zekaria
+Maraki
+Mateo
+Mako
+Ruka
+Johani
+Mabasa
+VaRoma
+1 VaKorinde
+2 VaKorinde
+VaGaratia
+VaEfeso
+VaFiripi
+VaKorose
+1 VaTesaronika
+2 VaTesaronika
+1 Timotio
+2 Timotio
+Tito
+Firimoni
+VaHebheru
+Jakobho
+1 Petro
+2 Petro
+1 Johani
+2 Johani
+3 Johani
+Judha
+Zvakazarurwa
+Tobhiti
+Judhiti
+Uchenjeri
+Siraki
+Bharuki
+1 Makabhi
+2 Makabhi
+@L41
+Genesis
+Eksodo
+Levitiko
+Numeri
+Deuteronomo
+Yoswa
+Oweruza
+Rute
+1 Samueli
+2 Samueli
+1 Mafumu
+2 Mafumu
+1 Mbiri
+2 Mbiri
+Ezra
+Nehemiya
+Estere
+Yobu
+Masalmo
+Miyambo
+Mlaliki
+Nyimbo ya Solomo
+Yesaya
+Yeremiya
+Maliro
+Ezekieli
+Danieli
+Hoseya
+Yoweli
+Amosi
+Obadiya
+Yona
+Mika
+Nahumu
+Habakuku
+Zefaniya
+Hagai
+Zekariya
+Malaki
+Mateyu
+Marko
+Luka
+Yohane
+Machitidwe
+Aroma
+1 Akorinto
+2 Akorinto
+Agalatiya
+Aefeso
+Afilipi
+Akolose
+1 Atesalonika
+2 Atesalonika
+1 Timoteo
+2 Timoteo
+Tito
+Filemoni
+Ahebri
+Yakobo
+1 Petro
+2 Petro
+1 Yohane
+2 Yohane
+3 Yohane
+Yuda
+Chivumbulutso
+Tobiti
+Yuditi
+Nzeru
+Siraki
+Baruki
+1 Makabeo
+2 Makabeo
+@L42
+Genesisy
+Eksodosy
+Levitikosy
+Nomery
+Deoteronomia
+Josoa
+Mpitsara
+Rota
+1 Samoela
+2 Samoela
+1 Mpanjaka
+2 Mpanjaka
+1 Tantara
+2 Tantara
+Ezra
+Nehemia
+Estera
+Joba
+Salamo
+Ohabolana
+Mpitoriteny
+Tononkiran'i Solomona
+Isaia
+Jeremia
+Fitomaniana
+Ezekiela
+Daniela
+Hosea
+Joela
+Amosa
+Obadia
+Jona
+Mika
+Nahoma
+Habakoka
+Zefania
+Hagay
+Zakaria
+Malakia
+Matio
+Marka
+Lioka
+Jaona
+Asan'ny Apostoly
+Romana
+1 Korintiana
+2 Korintiana
+Galatiana
+Efesiana
+Filipiana
+Kolosiana
+1 Tesaloniana
+2 Tesaloniana
+1 Timoty
+2 Timoty
+Titosy
+Filemona
+Hebreo
+Jakoba
+1 Petera
+2 Petera
+1 Jaona
+2 Jaona
+3 Jaona
+Joda
+Apokalypsy
+Tobita
+Jodita
+Fahendrena
+Siraka
+Baroka
+1 Makabeo
+2 Makabeo
+@L43
+Jenèz
+Egzòd
+Levitik
+Resansman
+Deteronòm
+Jozye
+Jij
+Rit
+1 Samyèl
+2 Samyèl
+1 Wa
+2 Wa
+1 Istwa
+2 Istwa
+Esdras
+Neyemi
+Estè
+Jòb
+Sòm
+Pwovèb
+Eklezyas
+Kantik
+Ezayi
+Jeremi
+Lamantasyon
+Ezekyèl
+Danyèl
+Oze
+Jowèl
+Amòs
+Abdyas
+Jonas
+Miche
+Nawòm
+Abakik
+Sofoni
+Aje
+Zakari
+Malachi
+Matye
+Mak
+Lik
+Jan
+Travay
+Women
+1 Korentyen
+2 Korentyen
+Galat
+Efezyen
+Filipyen
+Kolosyen
+1 Tesalonisyen
+2 Tesalonisyen
+1 Timote
+2 Timote
+Tit
+Filemon
+Ebre
+Jak
+1 Pyè
+2 Pyè
+1 Jan
+2 Jan
+3 Jan
+Jid
+Revelasyon
+Tobit
+Jidit
+Sajès
+Sirak
+Barik
+1 Makabe
+2 Makabe
+@ko
+창세기
+출애굽기
+레위기
+민수기
+신명기
+여호수아
+사사기
+룻기
+사무엘상
+사무엘하
+열왕기상
+열왕기하
+역대상
+역대하
+에스라
+느헤미야
+에스더
+욥기
+시편
+잠언
+전도서
+아가
+이사야
+예레미야
+예레미야 애가
+에스겔
+다니엘
+호세아
+요엘
+아모스
+오바댜
+요나
+미가
+나훔
+하박국
+스바냐
+학개
+스가랴
+말라기
+마태복음
+마가복음
+누가복음
+요한복음
+사도행전
+로마서
+고린도전서
+고린도후서
+갈라디아서
+에베소서
+빌립보서
+골로새서
+데살로니가전서
+데살로니가후서
+디모데전서
+디모데후서
+디도서
+빌레몬서
+히브리서
+야고보서
+베드로전서
+베드로후서
+요한일서
+요한이서
+요한삼서
+유다서
+요한계시록
+토빗기
+유딧기
+지혜서
+집회서
+바룩서
+마카베오상
+마카베오하
+@zh_cn
+创世记
+出埃及记
+利未记
+民数记
+申命记
+约书亚记
+士师记
+路得记
+撒母耳记上
+撒母耳记下
+列王纪上
+列王纪下
+历代志上
+历代志下
+以斯拉记
+尼希米记
+以斯帖记
+约伯记
+诗篇
+箴言
+传道书
+雅歌
+以赛亚书
+耶利米书
+耶利米哀歌
+以西结书
+但以理书
+何西阿书
+约珥书
+阿摩司书
+俄巴底亚书
+约拿书
+弥迦书
+那鸿书
+哈巴谷书
+西番雅书
+哈该书
+撒迦利亚书
+玛拉基书
+马太福音
+马可福音
+路加福音
+约翰福音
+使徒行传
+罗马书
+哥林多前书
+哥林多后书
+加拉太书
+以弗所书
+腓立比书
+歌罗西书
+帖撒罗尼迦前书
+帖撒罗尼迦后书
+提摩太前书
+提摩太后书
+提多书
+腓利门书
+希伯来书
+雅各书
+彼得前书
+彼得后书
+约翰一书
+约翰二书
+约翰三书
+犹大书
+启示录
+多俾亚传
+友弟德传
+智慧篇
+德训篇
+巴路克
+玛加伯上
+玛加伯下
+@zh_tw
+創世記
+出埃及記
+利未記
+民數記
+申命記
+約書亞記
+士師記
+路得記
+撒母耳記上
+撒母耳記下
+列王紀上
+列王紀下
+歷代志上
+歷代志下
+以斯拉記
+尼希米記
+以斯帖記
+約伯記
+詩篇
+箴言
+傳道書
+雅歌
+以賽亞書
+耶利米書
+耶利米哀歌
+以西結書
+但以理書
+何西阿書
+約珥書
+阿摩司書
+俄巴底亞書
+約拿書
+彌迦書
+那鴻書
+哈巴谷書
+西番雅書
+哈該書
+撒迦利亞書
+瑪拉基書
+馬太福音
+馬可福音
+路加福音
+約翰福音
+使徒行傳
+羅馬書
+哥林多前書
+哥林多後書
+加拉太書
+以弗所書
+腓立比書
+歌羅西書
+帖撒羅尼迦前書
+帖撒羅尼迦後書
+提摩太前書
+提摩太後書
+提多書
+腓利門書
+希伯來書
+雅各書
+彼得前書
+彼得後書
+約翰一書
+約翰二書
+約翰三書
+猶大書
+啟示錄
+多俾亞傳
+友弟德傳
+智慧篇
+德訓篇
+巴路克
+瑪加伯上
+瑪加伯下
+@ja
+創世記
+出エジプト記
+レビ記
+民数記
+申命記
+ヨシュア記
+士師記
+ルツ記
+サムエル記上
+サムエル記下
+列王記上
+列王記下
+歴代誌上
+歴代誌下
+エズラ記
+ネヘミヤ記
+エステル記
+ヨブ記
+詩編
+箴言
+コヘレトの言葉
+雅歌
+イザヤ書
+エレミヤ書
+哀歌
+エゼキエル書
+ダニエル書
+ホセア書
+ヨエル書
+アモス書
+オバデヤ書
+ヨナ書
+ミカ書
+ナホム書
+ハバクク書
+ゼファニヤ書
+ハガイ書
+ゼカリヤ書
+マラキ書
+マタイによる福音書
+マルコによる福音書
+ルカによる福音書
+ヨハネによる福音書
+使徒言行録
+ローマの信徒への手紙
+コリントの信徒への手紙一
+コリントの信徒への手紙二
+ガラテヤの信徒への手紙
+エフェソの信徒への手紙
+フィリピの信徒への手紙
+コロサイの信徒への手紙
+テサロニケの信徒への手紙一
+テサロニケの信徒への手紙二
+テモテへの手紙一
+テモテへの手紙二
+テトスへの手紙
+フィレモンへの手紙
+ヘブライ人への手紙
+ヤコブの手紙
+ペトロの手紙一
+ペトロの手紙二
+ヨハネの手紙一
+ヨハネの手紙二
+ヨハネの手紙三
+ユダの手紙
+ヨハネの黙示録
+トビト記
+ユディト記
+知恵の書
+シラ書
+バルク書
+マカバイ記一
+マカバイ記二
+@ar
+التكوين
+الخروج
+اللاويين
+العدد
+التثنية
+يشوع
+القضاة
+راعوث
+صموئيل الأول
+صموئيل الثاني
+ملوك الأول
+ملوك الثاني
+أخبار الأيام الأول
+أخبار الأيام الثاني
+عزرا
+نحميا
+أستير
+أيوب
+المزامير
+الأمثال
+الجامعة
+نشيد الأنشاد
+إشعياء
+إرميا
+مراثي إرميا
+حزقيال
+دانيال
+هوشع
+يوئيل
+عاموس
+عوبديا
+يونان
+ميخا
+ناحوم
+حبقوق
+صفنيا
+حجي
+زكريا
+ملاخي
+متى
+مرقس
+لوقا
+يوحنا
+أعمال الرسل
+رومية
+كورنثوس الأولى
+كورنثوس الثانية
+غلاطية
+أفسس
+فيلبي
+كولوسي
+تسالونيكي الأولى
+تسالونيكي الثانية
+تيموثاوس الأولى
+تيموثاوس الثانية
+تيطس
+فليمون
+العبرانيين
+يعقوب
+بطرس الأولى
+بطرس الثانية
+يوحنا الأولى
+يوحنا الثانية
+يوحنا الثالثة
+يهوذا
+الرؤيا
+طوبيا
+يهوديت
+الحكمة
+يشوع بن سيراخ
+باروخ
+المكابيين الأول
+المكابيين الثاني
+@he
+בראשית
+שמות
+ויקרא
+במדבר
+דברים
+יהושע
+שופטים
+רות
+שמואל א
+שמואל ב
+מלכים א
+מלכים ב
+דברי הימים א
+דברי הימים ב
+עזרא
+נחמיה
+אסתר
+איוב
+תהילים
+משלי
+קהלת
+שיר השירים
+ישעיהו
+ירמיהו
+איכה
+יחזקאל
+דניאל
+הושע
+יואל
+עמוס
+עובדיה
+יונה
+מיכה
+נחום
+חבקוק
+צפניה
+חגי
+זכריה
+מלאכי
+מתי
+מרקוס
+לוקס
+יוחנן
+מעשי השליחים
+רומים
+קורינתים א
+קורינתים ב
+גלטים
+אפסים
+פיליפים
+קולוסים
+תסלוניקים א
+תסלוניקים ב
+טימותיוס א
+טימותיוס ב
+טיטוס
+פילימון
+עברים
+יעקב
+פטרוס א
+פטרוס ב
+יוחנן א
+יוחנן ב
+יוחנן ג
+יהודה
+התגלות
+טוביה
+יהודית
+חוכמת שלמה
+בן סירא
+ברוך
+מקבים א
+מקבים ב
+@el
+Γένεσις
+Έξοδος
+Λευιτικόν
+Αριθμοί
+Δευτερονόμιον
+Ιησούς του Ναυή
+Κριταί
+Ρουθ
+Α' Σαμουήλ
+Β' Σαμουήλ
+Α' Βασιλέων
+Β' Βασιλέων
+Α' Χρονικών
+Β' Χρονικών
+Έσδρας
+Νεεμίας
+Εσθήρ
+Ιώβ
+Ψαλμοί
+Παροιμίαι
+Εκκλησιαστής
+Άσμα Ασμάτων
+Ησαΐας
+Ιερεμίας
+Θρήνοι
+Ιεζεκιήλ
+Δανιήλ
+Ωσηέ
+Ιωήλ
+Αμώς
+Αβδιού
+Ιωνάς
+Μιχαίας
+Ναούμ
+Αββακούμ
+Σοφονίας
+Αγγαίος
+Ζαχαρίας
+Μαλαχίας
+Κατά Ματθαίον
+Κατά Μάρκον
+Κατά Λουκάν
+Κατά Ιωάννην
+Πράξεις Αποστόλων
+Προς Ρωμαίους
+Α' Κορινθίους
+Β' Κορινθίους
+Προς Γαλάτας
+Προς Εφεσίους
+Προς Φιλιππησίους
+Προς Κολοσσαείς
+Α' Θεσσαλονικείς
+Β' Θεσσαλονικείς
+Α' Τιμόθεον
+Β' Τιμόθεον
+Προς Τίτον
+Προς Φιλήμονα
+Προς Εβραίους
+Ιακώβου
+Α' Πέτρου
+Β' Πέτρου
+Α' Ιωάννου
+Β' Ιωάννου
+Γ' Ιωάννου
+Ιούδα
+Αποκάλυψις
+Τωβίτ
+Ιουδίθ
+Σοφία Σολομώντος
+Σοφία Σειράχ
+Βαρούχ
+Α' Μακκαβαίων
+Β' Μακκαβαίων
+@hi
+उत्पत्ति
+निर्गमन
+लैव्यव्यवस्था
+गिनती
+व्यवस्थाविवरण
+यहोशू
+न्यायियों
+रूत
+१ शमूएल
+२ शमूएल
+१ राजा
+२ राजा
+१ इतिहास
+२ इतिहास
+एज्रा
+नहेमायाह
+एस्तेर
+अय्यूब
+भजन संहिता
+नीतिवचन
+सभोपदेशक
+श्रेष्ठगीत
+यशायाह
+यिर्मयाह
+विलापगीत
+यहेजकेल
+दानिय्येल
+होशे
+योएल
+आमोस
+ओबद्याह
+योना
+मीका
+नहूम
+हबक्कूक
+सपन्याह
+हाग्गै
+जकर्याह
+मलाकी
+मत्ती
+मरकुस
+लूका
+यूहन्ना
+प्रेरितों के काम
+रोमियों
+१ कुरिन्थियों
+२ कुरिन्थियों
+गलातियों
+इफिसियों
+फिलिप्पियों
+कुलुस्सियों
+१ थिस्सलुनीकियों
+२ थिस्सलुनीकियों
+१ तीमुथियुस
+२ तीमुथियुस
+तीतुस
+फिलेमोन
+इब्रानियों
+याकूब
+१ पतरस
+२ पतरस
+१ यूहन्ना
+२ यूहन्ना
+३ यूहन्ना
+यहूदा
+प्रकाशितवाक्य
+तोबित
+यूदित
+प्रज्ञा
+सिराख
+बारूक
+१ मक्काबी
+२ मक्काबी
+@th
+ปฐมกาล
+อพยพ
+เลวีนิติ
+กันดารวิถี
+เฉลยธรรมบัญญัติ
+โยชูวา
+ผู้วินิจฉัย
+นางรูธ
+1 ซามูเอล
+2 ซามูเอล
+1 พงศ์กษัตริย์
+2 พงศ์กษัตริย์
+1 พงศาวดาร
+2 พงศาวดาร
+เอสรา
+เนหะมีย์
+เอสเธอร์
+โยบ
+สดุดี
+สุภาษิต
+ปัญญาจารย์
+เพลงซาโลมอน
+อิสยาห์
+เยเรมีย์
+เพลงคร่ำครวญ
+เอเสเคียล
+ดาเนียล
+โฮเชยา
+โยเอล
+อาโมส
+โอบาดีห์
+โยนาห์
+มีคาห์
+นาฮูม
+ฮาบากุก
+เศฟันยาห์
+ฮักกัย
+เศคาริยาห์
+มาลาคี
+มัทธิว
+มาระโก
+ลูกา
+ยอห์น
+กิจการของอัครทูต
+โรม
+1 โครินธ์
+2 โครินธ์
+กาลาเทีย
+เอเฟซัส
+ฟีลิปปี
+โคโลสี
+1 เธสะโลนิกา
+2 เธสะโลนิกา
+1 ทิโมธี
+2 ทิโมธี
+ทิตัส
+ฟีเลโมน
+ฮีบรู
+ยากอบ
+1 เปโตร
+2 เปโตร
+1 ยอห์น
+2 ยอห์น
+3 ยอห์น
+ยูดา
+วิวรณ์
+โทบิต
+ยูดิธ
+ปรีชาญาณ
+บุตรสิรา
+บารุค
+1 มัคคาบี
+2 มัคคาบี
+@bn
+আদিপুস্তক
+যাত্রাপুস্তক
+লেবীয় পুস্তক
+গণনাপুস্তক
+দ্বিতীয় বিবরণ
+যিহোশূয়
+বিচারকর্তৃগণ
+রূতের বিবরণ
+১ শমূয়েল
+২ শমূয়েল
+১ রাজাবলি
+২ রাজাবলি
+১ বংশাবলি
+২ বংশাবলি
+ইষ্রা
+নহিমিয়
+ইষ্টের
+ইয়োব
+গীতসংহিতা
+হিতোপদেশ
+উপদেশক
+পরমগীত
+যিশাইয়
+যিরমিয়
+বিলাপ
+যিহিষ্কেল
+দানিয়েল
+হোশেয়
+যোয়েল
+আমোষ
+ওবদিয়
+যোনা
+মীখা
+নহূম
+হবক্কূক
+সফনিয়
+হগয়
+সখরিয়
+মালাখি
+মথি
+মার্ক
+লূক
+যোহন
+প্রেরিত
+রোমীয়
+১ করিন্থীয়
+২ করিন্থীয়
+গালাতীয়
+ইফিষীয়
+ফিলিপীয়
+কলসীয়
+১ থিষলনীকীয়
+২ থিষলনীকীয়
+১ তীমথিয়
+২ তীমথিয়
+তীত
+ফিলীমন
+ইব্রীয়
+যাকোব
+১ পিতর
+২ পিতর
+১ যোহন
+২ যোহন
+৩ যোহন
+যিহূদা
+প্রকাশিত বাক্য
+টোবিট
+যূডিথ
+প্রজ্ঞা
+সিরাখ
+বারূক
+১ মক্কাবী
+২ মক্কাবী
+@ta
+ஆதியாகமம்
+யாத்திராகமம்
+லேவியராகமம்
+எண்ணாகமம்
+உபாகமம்
+யோசுவா
+நியாயாதிபதிகள்
+ரூத்
+1 சாமுவேல்
+2 சாமுவேல்
+1 இராஜாக்கள்
+2 இராஜாக்கள்
+1 நாளாகமம்
+2 நாளாகமம்
+எஸ்றா
+நெகேமியா
+எஸ்தர்
+யோபு
+சங்கீதம்
+நீதிமொழிகள்
+பிரசங்கி
+உன்னதப்பாட்டு
+ஏசாயா
+எரேமியா
+புலம்பல்
+எசேக்கியேல்
+தானியேல்
+ஓசியா
+யோவேல்
+ஆமோஸ்
+ஒபதியா
+யோனா
+மீகா
+நாகூம்
+ஆபகூக்
+செப்பனியா
+ஆகாய்
+சகரியா
+மல்கியா
+மத்தேயு
+மாற்கு
+லூக்கா
+யோவான்
+அப்போஸ்தலர்
+ரோமர்
+1 கொரிந்தியர்
+2 கொரிந்தியர்
+கலாத்தியர்
+எபேசியர்
+பிலிப்பியர்
+கொலோசெயர்
+1 தெசலோனிக்கேயர்
+2 தெசலோனிக்கேயர்
+1 தீமோத்தேயு
+2 தீமோத்தேயு
+தீத்து
+பிலேமோன்
+எபிரெயர்
+யாக்கோபு
+1 பேதுரு
+2 பேதுரு
+1 யோவான்
+2 யோவான்
+3 யோவான்
+யூதா
+வெளிப்படுத்தல்
+தோபித்து
+யூதித்து
+ஞானம்
+சீராக்
+பாரூக்
+1 மக்கபேயர்
+2 மக்கபேயர்
+@te
+ఆదికాండము
+నిర్గమకాండము
+లేవీయకాండము
+సంఖ్యాకాండము
+ద్వితీయోపదేశకాండము
+యెహోషువ
+న్యాయాధిపతులు
+రూతు
+1 సమూయేలు
+2 సమూయేలు
+1 రాజులు
+2 రాజులు
+1 దినవృత్తాంతములు
+2 దినవృత్తాంతములు
+ఎజ్రా
+నెహెమ్యా
+ఎస్తేరు
+యోబు
+కీర్తనలు
+సామెతలు
+ప్రసంగి
+పరమగీతము
+యెషయా
+యిర్మీయా
+విలాపవాక్యములు
+యెహెజ్కేలు
+దానియేలు
+హోషేయ
+యోవేలు
+ఆమోసు
+ఓబద్యా
+యోనా
+మీకా
+నహూము
+హబక్కూకు
+జెఫన్యా
+హగ్గయి
+జెకర్యా
+మలాకీ
+మత్తయి
+మార్కు
+లూకా
+యోహాను
+అపొస్తలుల కార్యములు
+రోమీయులకు
+1 కొరింథీయులకు
+2 కొరింథీయులకు
+గలతీయులకు
+ఎఫెసీయులకు
+ఫిలిప్పీయులకు
+కొలొస్సయులకు
+1 థెస్సలొనీకయులకు
+2 థెస్సలొనీకయులకు
+1 తిమోతికి
+2 తిమోతికి
+తీతుకు
+ఫిలేమోనుకు
+హెబ్రీయులకు
+యాకోబు
+1 పేతురు
+2 పేతురు
+1 యోహాను
+2 యోహాను
+3 యోహాను
+యూదా
+ప్రకటన గ్రంథము
+తోబీతు
+యూదీతు
+జ్ఞానము
+సీరాకు
+బారూకు
+1 మక్కబీయులు
+2 మక్కబీయులు
+@ml
+ഉല്പത്തി
+പുറപ്പാട്
+ലേവ്യർ
+സംഖ്യ
+ആവർത്തനം
+യോശുവ
+ന്യായാധിപന്മാർ
+രൂത്ത്
+1 ശമൂവേൽ
+2 ശമൂവേൽ
+1 രാജാക്കന്മാർ
+2 രാജാക്കന്മാർ
+1 ദിനവൃത്താന്തം
+2 ദിനവൃത്താന്തം
+എസ്രാ
+നെഹെമ്യാവ്
+എസ്ഥേർ
+ഇയ്യോബ്
+സങ്കീർത്തനങ്ങൾ
+സദൃശവാക്യങ്ങൾ
+സഭാപ്രസംഗി
+ഉത്തമഗീതം
+യെശയ്യാവ്
+യിരെമ്യാവ്
+വിലാപങ്ങൾ
+യെഹെസ്കേൽ
+ദാനീയേൽ
+ഹോശേയ
+യോവേൽ
+ആമോസ്
+ഓബദ്യാവ്
+യോനാ
+മീഖാ
+നഹൂം
+ഹബക്കൂക്ക്
+സെഫന്യാവ്
+ഹഗ്ഗായി
+സെഖര്യാവ്
+മലാഖി
+മത്തായി
+മർക്കോസ്
+ലൂക്കോസ്
+യോഹന്നാൻ
+അപ്പൊസ്തലന്മാരുടെ പ്രവൃത്തികൾ
+റോമർ
+1 കൊരിന്ത്യർ
+2 കൊരിന്ത്യർ
+ഗലാത്യർ
+എഫെസ്യർ
+ഫിലിപ്പിയർ
+കൊലൊസ്സ്യർ
+1 തെസ്സലൊനീക്യർ
+2 തെസ്സലൊനീക്യർ
+1 തിമൊഥെയൊസ്
+2 തിമൊഥെയൊസ്
+തീത്തൊസ്
+ഫിലേമോൻ
+എബ്രായർ
+യാക്കോബ്
+1 പത്രൊസ്
+2 പത്രൊസ്
+1 യോഹന്നാൻ
+2 യോഹന്നാൻ
+3 യോഹന്നാൻ
+യൂദാ
+വെളിപ്പാട്
+തോബിത്
+യൂദിത്
+ജ്ഞാനം
+പ്രഭാഷകൻ
+ബാറൂക്ക്
+1 മക്കബായർ
+2 മക്കബായർ
+@gu
+ઉત્પત્તિ
+નિર્ગમન
+લેવીય
+ગણના
+પુનર્નિયમ
+યહોશુઆ
+ન્યાયાધીશો
+રૂથ
+1 શમુએલ
+2 શમુએલ
+1 રાજાઓ
+2 રાજાઓ
+1 કાળવૃત્તાંત
+2 કાળવૃત્તાંત
+એઝરા
+નહેમ્યા
+એસ્તર
+અયૂબ
+ગીતશાસ્ત્ર
+નીતિવચનો
+સભાશિક્ષક
+ગીતોનું ગીત
+યશાયા
+યિર્મેયા
+વિલાપ
+હઝકિયેલ
+દાનિયેલ
+હોશિયા
+યોએલ
+આમોસ
+ઓબાદ્યા
+યોના
+મીખાહ
+નાહૂમ
+હબાક્કૂક
+સફાન્યા
+હાગ્ગાય
+ઝખાર્યા
+માલાખી
+માત્થી
+માર્ક
+લૂક
+યોહાન
+પ્રેરિતોનાં કૃત્યો
+રોમનોને
+1 કોરીંથીઓને
+2 કોરીંથીઓને
+ગલાતીઓને
+એફેસીઓને
+ફિલિપીઓને
+કોલોસીઓને
+1 થેસ્સાલોનિકીઓને
+2 થેસ્સાલોનિકીઓને
+1 તિમોથીને
+2 તિમોથીને
+તિતસને
+ફિલેમોનને
+હિબ્રૂઓને
+યાકૂબ
+1 પિતર
+2 પિતર
+1 યોહાન
+2 યોહાન
+3 યોહાન
+યહૂદા
+પ્રકટીકરણ
+તોબિત
+યૂદિથ
+જ્ઞાન
+સિરાખ
+બારૂખ
+1 મક્કાબી
+2 મક્કાબી
+@pa
+ਉਤਪਤ
+ਕੂਚ
+ਲੇਵੀਆਂ
+ਗਿਣਤੀ
+ਬਿਵਸਥਾ ਸਾਰ
+ਯਹੋਸ਼ੁਆ
+ਨਿਆਈਆਂ
+ਰੂਥ
+1 ਸਮੂਏਲ
+2 ਸਮੂਏਲ
+1 ਰਾਜਿਆਂ
+2 ਰਾਜਿਆਂ
+1 ਇਤਹਾਸ
+2 ਇਤਹਾਸ
+ਅਜ਼ਰਾ
+ਨਹਮਯਾਹ
+ਅਸਤਰ
+ਅੱਯੂਬ
+ਜ਼ਬੂਰ
+ਕਹਾਉਤਾਂ
+ਉਪਦੇਸ਼ਕ
+ਸੁਲੇਮਾਨ ਦਾ ਗੀਤ
+ਯਸਾਯਾਹ
+ਯਿਰਮਿਯਾਹ
+ਵਿਰਲਾਪ
+ਹਿਜ਼ਕੀਏਲ
+ਦਾਨੀਏਲ
+ਹੋਸ਼ੇਆ
+ਯੋਏਲ
+ਆਮੋਸ
+ਓਬਦਯਾਹ
+ਯੂਨਾਹ
+ਮੀਕਾਹ
+ਨਹੂਮ
+ਹਬੱਕੂਕ
+ਸਫ਼ਨਯਾਹ
+ਹੱਜਈ
+ਜ਼ਕਰਯਾਹ
+ਮਲਾਕੀ
+ਮੱਤੀ
+ਮਰਕੁਸ
+ਲੂਕਾ
+ਯੂਹੰਨਾ
+ਰਸੂਲਾਂ ਦੇ ਕਰਤੱਬ
+ਰੋਮੀਆਂ
+1 ਕੁਰਿੰਥੀਆਂ
+2 ਕੁਰਿੰਥੀਆਂ
+ਗਲਾਤੀਆਂ
+ਅਫ਼ਸੀਆਂ
+ਫ਼ਿਲਿੱਪੀਆਂ
+ਕੁਲੁੱਸੀਆਂ
+1 ਥੱਸਲੁਨੀਕੀਆਂ
+2 ਥੱਸਲੁਨੀਕੀਆਂ
+1 ਤਿਮੋਥਿਉਸ
+2 ਤਿਮੋਥਿਉਸ
+ਤੀਤੁਸ
+ਫ਼ਿਲੇਮੋਨ
+ਇਬਰਾਨੀਆਂ
+ਯਾਕੂਬ
+1 ਪਤਰਸ
+2 ਪਤਰਸ
+1 ਯੂਹੰਨਾ
+2 ਯੂਹੰਨਾ
+3 ਯੂਹੰਨਾ
+ਯਹੂਦਾਹ
+ਪਰਕਾਸ਼ ਦੀ ਪੋਥੀ
+ਤੋਬਿਤ
+ਯੂਦਿਥ
+ਗਿਆਨ
+ਸਿਰਾਖ
+ਬਾਰੂਕ
+1 ਮੱਕਾਬੀ
+2 ਮੱਕਾਬੀ
+@kn
+ಆದಿಕಾಂಡ
+ವಿಮೋಚನಕಾಂಡ
+ಯಾಜಕಕಾಂಡ
+ಅರಣ್ಯಕಾಂಡ
+ಧರ್ಮೋಪದೇಶಕಾಂಡ
+ಯೆಹೋಶುವ
+ನ್ಯಾಯಸ್ಥಾಪಕರು
+ರೂತಳು
+1 ಸಮುವೇಲನು
+2 ಸಮುವೇಲನು
+1 ಅರಸುಗಳು
+2 ಅರಸುಗಳು
+1 ಪೂರ್ವಕಾಲವೃತ್ತಾಂತ
+2 ಪೂರ್ವಕಾಲವೃತ್ತಾಂತ
+ಎಜ್ರ
+ನೆಹೆಮೀಯ
+ಎಸ್ತೇರಳು
+ಯೋಬನು
+ಕೀರ್ತನೆಗಳು
+ಜ್ಞಾನೋಕ್ತಿಗಳು
+ಪ್ರಸಂಗಿ
+ಪರಮಗೀತ
+ಯೆಶಾಯ
+ಯೆರೆಮೀಯ
+ಪ್ರಲಾಪಗಳು
+ಯೆಹೆಜ್ಕೇಲ
+ದಾನಿಯೇಲ
+ಹೋಶೇಯ
+ಯೋವೇಲ
+ಆಮೋಸ
+ಓಬದ್ಯ
+ಯೋನ
+ಮೀಕ
+ನಹೂಮ
+ಹಬಕ್ಕೂಕ
+ಚೆಫನ್ಯ
+ಹಗ್ಗಾಯ
+ಜೆಕರ್ಯ
+ಮಲಾಕಿ
+ಮತ್ತಾಯ
+ಮಾರ್ಕ
+ಲೂಕ
+ಯೋಹಾನ
+ಅಪೊಸ್ತಲರ ಕೃತ್ಯಗಳು
+ರೋಮಾಪುರದವರಿಗೆ
+1 ಕೊರಿಂಥದವರಿಗೆ
+2 ಕೊರಿಂಥದವರಿಗೆ
+ಗಲಾತ್ಯದವರಿಗೆ
+ಎಫೆಸದವರಿಗೆ
+ಫಿಲಿಪ್ಪಿಯವರಿಗೆ
+ಕೊಲೊಸ್ಸೆಯವರಿಗೆ
+1 ಥೆಸಲೊನೀಕದವರಿಗೆ
+2 ಥೆಸಲೊನೀಕದವರಿಗೆ
+1 ತಿಮೊಥೆಯನಿಗೆ
+2 ತಿಮೊಥೆಯನಿಗೆ
+ತೀತನಿಗೆ
+ಫಿಲೆಮೋನನಿಗೆ
+ಇಬ್ರಿಯರಿಗೆ
+ಯಾಕೋಬ
+1 ಪೇತ್ರ
+2 ಪೇತ್ರ
+1 ಯೋಹಾನ
+2 ಯೋಹಾನ
+3 ಯೋಹಾನ
+ಯೂದ
+ಪ್ರಕಟನೆ
+ತೋಬಿತ
+ಯೂದಿತ
+ಜ್ಞಾನ
+ಸಿರಾಖ
+ಬಾರೂಕ
+1 ಮಕ್ಕಾಬಿಯರು
+2 ಮಕ್ಕಾಬಿಯರು
+@am
+ኦሪት ዘፍጥረት
+ኦሪት ዘጸአት
+ኦሪት ዘሌዋውያን
+ኦሪት ዘኍልቍ
+ኦሪት ዘዳግም
+መጽሐፈ ኢያሱ
+መጽሐፈ መሣፍንት
+መጽሐፈ ሩት
+1 ሳሙኤል
+2 ሳሙኤል
+1 ነገሥት
+2 ነገሥት
+1 ዜና መዋዕል
+2 ዜና መዋዕል
+መጽሐፈ ዕዝራ
+መጽሐፈ ነህምያ
+መጽሐፈ አስቴር
+መጽሐፈ ኢዮብ
+መዝሙረ ዳዊት
+መጽሐፈ ምሳሌ
+መጽሐፈ መክብብ
+መኃልየ መኃልይ
+ትንቢተ ኢሳይያስ
+ትንቢተ ኤርምያስ
+ሰቆቃወ ኤርምያስ
+ትንቢተ ሕዝቅኤል
+ትንቢተ ዳንኤል
+ትንቢተ ሆሴዕ
+ትንቢተ ኢዮኤል
+ትንቢተ አሞጽ
+ትንቢተ አብድዩ
+ትንቢተ ዮናስ
+ትንቢተ ሚክያስ
+ትንቢተ ናሆም
+ትንቢተ ዕንባቆም
+ትንቢተ ሶፎንያስ
+ትንቢተ ሐጌ
+ትንቢተ ዘካርያስ
+ትንቢተ ሚልክያስ
+የማቴዎስ ወንጌል
+የማርቆስ ወንጌል
+የሉቃስ ወንጌል
+የዮሐንስ ወንጌል
+የሐዋርያት ሥራ
+ወደ ሮሜ ሰዎች
+1 ቆሮንቶስ
+2 ቆሮንቶስ
+ወደ ገላትያ ሰዎች
+ወደ ኤፌሶን ሰዎች
+ወደ ፊልጵስዩስ ሰዎች
+ወደ ቆላስይስ ሰዎች
+1 ተሰሎንቄ
+2 ተሰሎንቄ
+1 ጢሞቴዎስ
+2 ጢሞቴዎስ
+ወደ ቲቶ
+ወደ ፊልሞና
+ወደ ዕብራውያን
+የያዕቆብ መልእክት
+1 ጴጥሮስ
+2 ጴጥሮስ
+1 ዮሐንስ
+2 ዮሐንስ
+3 ዮሐንስ
+የይሁዳ መልእክት
+የዮሐንስ ራእይ
+ጦቢት
+ዮዲት
+ጥበብ
+ሲራክ
+ባሮክ
+1 መቃብያን
+2 መቃብያን
+@my
+ကမ္ဘာဦးကျမ်း
+ထွက်မြောက်ရာကျမ်း
+ဝတ်ပြုရာကျမ်း
+တောလည်ရာကျမ်း
+တရားဟောရာကျမ်း
+ယောရှုမှတ်စာ
+တရားသူကြီးမှတ်စာ
+ရုသဝတ္ထု
+၁ ဓမ္မရာဇဝင်
+၂ ဓမ္မရာဇဝင်
+၃ ဓမ္မရာဇဝင်
+၄ ဓမ္မရာဇဝင်
+၁ ရာဇဝင်ချုပ်
+၂ ရာဇဝင်ချုပ်
+ဧဇရမှတ်စာ
+နေဟမိမှတ်စာ
+ဧသတာဝတ္ထု
+ယောဘဝတ္ထု
+ဆာလံကျမ်း
+သုတ္တံကျမ်း
+ဒေသနာကျမ်း
+ရှောလမုန်သီချင်း
+ဟေရှာယအနာဂတ္တိကျမ်း
+ယေရမိအနာဂတ္တိကျမ်း
+ယေရမိမြည်တမ်းစကား
+ယေဇကျေလအနာဂတ္တိကျမ်း
+ဒံယေလအနာဂတ္တိကျမ်း
+ဟောရှေအနာဂတ္တိကျမ်း
+ယောလအနာဂတ္တိကျမ်း
+အာမုတ်အနာဂတ္တိကျမ်း
+ဩဗဒိအနာဂတ္တိကျမ်း
+ယောနဝတ္ထု
+မိက္ခာအနာဂတ္တိကျမ်း
+နာဟုံအနာဂတ္တိကျမ်း
+ဟဗက္ကုတ်အနာဂတ္တိကျမ်း
+ဇေဖနိအနာဂတ္တိကျမ်း
+ဟဂ္ဂဲအနာဂတ္တိကျမ်း
+ဇာခရိအနာဂတ္တိကျမ်း
+မာလခိအနာဂတ္တိကျမ်း
+ရှင်မဿဲခရစ်ဝင်
+ရှင်မာကုခရစ်ဝင်
+ရှင်လုကာခရစ်ဝင်
+ရှင်ယောဟန်ခရစ်ဝင်
+တမန်တော်ဝတ္ထု
+ရောမဩဝါဒစာ
+၁ ကောရိန္သုဩဝါဒစာ
+၂ ကောရိန္သုဩဝါဒစာ
+ဂလာတိဩဝါဒစာ
+ဧဖက်ဩဝါဒစာ
+ဖိလိပ္ပိဩဝါဒစာ
+ကောလောသဲဩဝါဒစာ
+၁ သက်သာလောနိတ်ဩဝါဒစာ
+၂ သက်သာလောနိတ်ဩဝါဒစာ
+၁ တိမောသေဩဝါဒစာ
+၂ တိမောသေဩဝါဒစာ
+တိတုဩဝါဒစာ
+ဖိလေမုန်ဩဝါဒစာ
+ဟေဗြဲဩဝါဒစာ
+ရှင်ယာကုပ်ဩဝါဒစာ
+၁ ရှင်ပေတရုဩဝါဒစာ
+၂ ရှင်ပေတရုဩဝါဒစာ
+၁ ရှင်ယောဟန်ဩဝါဒစာ
+၂ ရှင်ယောဟန်ဩဝါဒစာ
+၃ ရှင်ယောဟန်ဩဝါဒစာ
+ရှင်ယုဒဩဝါဒစာ
+ဗျာဒိတ်ကျမ်း
+တောဘိ
+ယုဒိတ်
+ပညာကျမ်း
+သီရက်
+ဗာရုတ်
+၁ မက္ကဘီ
+၂ မက္ကဘီ
+@km
+លោកុប្បត្តិ
+និក្ខមនំ
+លេវីវិន័យ
+ជនគណនា
+ទុតិយកថា
+យ៉ូស្វេ
+ពួកចៅក្រម
+នាងរស់
+១ សាំយូអែល
+២ សាំយូអែល
+១ ពង្សាវតារក្សត្រ
+២ ពង្សាវតារក្សត្រ
+១ របាក្សត្រ
+២ របាក្សត្រ
+អែសរ៉ា
+នេហេមា
+នាងអេសធើរ
+យ៉ូប
+ទំនុកតម្កើង
+សុភាសិត
+សាស្តា
+បទចម្រៀងសាឡូម៉ូន
+អេសាយ
+យេរេមា
+បរិទេវ
+អេសេគាល
+ដានីយ៉ែល
+ហូសេ
+យ៉ូអែល
+អាម៉ុស
+អូបាឌា
+យ៉ូណាស
+មីកា
+ណាហ៊ុម
+ហាបាគុក
+សេផានា
+ហាកាយ
+សាការី
+ម៉ាឡាគី
+ម៉ាថាយ
+ម៉ាកុស
+លូកា
+យ៉ូហាន
+កិច្ចការ
+រ៉ូម
+១ កូរិនថូស
+២ កូរិនថូស
+កាឡាទី
+អេភេសូរ
+ភីលីព
+កូឡូស
+១ ថែស្សាឡូនិច
+២ ថែស្សាឡូនិច
+១ ធីម៉ូថេ
+២ ធីម៉ូថេ
+ទីតុស
+ភីលេម៉ូន
+ហេព្រើរ
+យ៉ាកុប
+១ ពេត្រុស
+២ ពេត្រុស
+១ យ៉ូហាន
+២ យ៉ូហាន
+៣ យ៉ូហាន
+យូដាស
+វិវរណៈ
+តូប៊ីត
+យូឌីត
+ប្រាជ្ញា
+ស៊ីរ៉ាក់
+បារូក
+១ ម៉ាកាបេ
+២ ម៉ាកាបេ
+@hy
+Ծննդոց
+Ելից
+Ղևտական
+Թվեր
+Երկրորդ Օրենք
+Հեսու
+Դատավորներ
+Հռութ
+Ա Թագավորաց
+Բ Թագավորաց
+Գ Թագավորաց
+Դ Թագավորաց
+Ա Մնացորդաց
+Բ Մնացորդաց
+Եզրաս
+Նեեմիա
+Եսթեր
+Հոբ
+Սաղմոսներ
+Առակներ
+Ժողովող
+Երգ Երգոց
+Եսայի
+Երեմիա
+Ողբ
+Եզեկիել
+Դանիել
+Օսեե
+Հովել
+Ամոս
+Աբդիու
+Հովնան
+Միքիա
+Նավում
+Ամբակում
+Սոփոնիա
+Անգե
+Զաքարիա
+Մաղաքիա
+Մատթեոս
+Մարկոս
+Ղուկաս
+Հովհաննես
+Գործք Առաքելոց
+Հռոմեացիներ
+Ա Կորնթացիներ
+Բ Կորնթացիներ
+Գաղատացիներ
+Եփեսացիներ
+Փիլիպպեցիներ
+Կողոսացիներ
+Ա Թեսաղոնիկեցիներ
+Բ Թեսաղոնիկեցիներ
+Ա Տիմոթեոս
+Բ Տիմոթեոս
+Տիտոս
+Փիլիմոն
+Եբրայեցիներ
+Հակոբոս
+Ա Պետրոս
+Բ Պետրոս
+Ա Հովհաննես
+Բ Հովհաննես
+Գ Հովհաննես
+Հուդա
+Հայտնություն
+Տովբիթ
+Հուդիթ
+Իմաստություն
+Սիրաք
+Բարուք
+Ա Մակաբայեցիներ
+Բ Մակաբայեցիներ
+@ka
+დაბადება
+გამოსვლა
+ლევიანნი
+რიცხვნი
+მეორე რჯული
+იესო ნავეს ძე
+მსაჯულნი
+რუთი
+1 მეფეთა
+2 მეფეთა
+3 მეფეთა
+4 მეფეთა
+1 ნეშტთა
+2 ნეშტთა
+ეზრა
+ნეემია
+ესთერი
+იობი
+ფსალმუნნი
+იგავნი
+ეკლესიასტე
+ქებათა ქება
+ესაია
+იერემია
+გოდება
+ეზეკიელი
+დანიელი
+ოსია
+იოველი
+ამოსი
+აბდია
+იონა
+მიქა
+ნაუმი
+ამბაკუმი
+სოფონია
+ანგია
+ზაქარია
+მალაქია
+მათე
+მარკოზი
+ლუკა
+იოანე
+საქმე მოციქულთა
+რომაელთა
+1 კორინთელთა
+2 კორინთელთა
+გალატელთა
+ეფესელთა
+ფილიპელთა
+კოლასელთა
+1 თესალონიკელთა
+2 თესალონიკელთა
+1 ტიმოთეს
+2 ტიმოთეს
+ტიტეს
+ფილიმონის
+ებრაელთა
+იაკობის
+1 პეტრეს
+2 პეტრეს
+1 იოანეს
+2 იოანეს
+3 იოანეს
+იუდას
+გამოცხადება
+ტობითი
+ივდითი
+სიბრძნე
+ზირაქი
+ბარუქი
+1 მაკაბელთა
+2 მაკაბელთა
+@fa
+پیدایش
+خروج
+لاویان
+اعداد
+تثنیه
+یوشع
+داوران
+روت
+۱ سموئیل
+۲ سموئیل
+۱ پادشاهان
+۲ پادشاهان
+۱ تواریخ
+۲ تواریخ
+عزرا
+نحمیا
+استر
+ایوب
+مزامیر
+امثال
+جامعه
+غزل غزلها
+اشعیا
+ارمیا
+مراثی ارمیا
+حزقیال
+دانیال
+هوشع
+یوئیل
+عاموس
+عوبدیا
+یونس
+میکاه
+ناحوم
+حبقوق
+صفنیا
+حجی
+زکریا
+ملاکی
+متی
+مرقس
+لوقا
+یوحنا
+اعمال رسولان
+رومیان
+۱ قرنتیان
+۲ قرنتیان
+غلاطیان
+افسسیان
+فیلیپیان
+کولسیان
+۱ تسالونیکیان
+۲ تسالونیکیان
+۱ تیموتائوس
+۲ تیموتائوس
+تیطس
+فلیمون
+عبرانیان
+یعقوب
+۱ پطرس
+۲ پطرس
+۱ یوحنا
+۲ یوحنا
+۳ یوحنا
+یهودا
+مکاشفه
+طوبیاس
+یهودیت
+حکمت
+یشوع بن سیراخ
+باروک
+۱ مکابیان
+۲ مکابیان
+@ur
+پیدایش
+خروج
+احبار
+گنتی
+استثنا
+یشوع
+قضاۃ
+روت
+۱ سموئیل
+۲ سموئیل
+۱ سلاطین
+۲ سلاطین
+۱ تواریخ
+۲ تواریخ
+عزرا
+نحمیاہ
+آستر
+ایوب
+زبور
+امثال
+واعظ
+غزل الغزلات
+یسعیاہ
+یرمیاہ
+نوحہ
+حزقی ایل
+دانی ایل
+ہوسیع
+یوئیل
+عاموس
+عبدیاہ
+یوناہ
+میکاہ
+ناحوم
+حبقوق
+صفنیاہ
+حجی
+زکریاہ
+ملاکی
+متی
+مرقس
+لوقا
+یوحنا
+اعمال
+رومیوں
+۱ کرنتھیوں
+۲ کرنتھیوں
+گلتیوں
+افسیوں
+فلپیوں
+کلسیوں
+۱ تھسلنیکیوں
+۲ تھسلنیکیوں
+۱ تیمتھیس
+۲ تیمتھیس
+ططس
+فلیمون
+عبرانیوں
+یعقوب
+۱ پطرس
+۲ پطرس
+۱ یوحنا
+۲ یوحنا
+۳ یوحنا
+یہوداہ
+مکاشفہ
+طوبیاہ
+یہودیت
+حکمت
+یشوع بن سیراخ
+باروک
+۱ مکابین
+۲ مکابین
+@la
+Genesis
+Exodus
+Leviticus
+Numeri
+Deuteronomium
+Iosue
+Iudicum
+Ruth
+1 Samuelis
+2 Samuelis
+1 Regum
+2 Regum
+1 Paralipomenon
+2 Paralipomenon
+Esdrae
+Nehemiae
+Esther
+Iob
+Psalmi
+Proverbia
+Ecclesiastes
+Canticum Canticorum
+Isaias
+Ieremias
+Lamentationes
+Ezechiel
+Daniel
+Osee
+Ioel
+Amos
+Abdias
+Ionas
+Michaea
+Nahum
+Habacuc
+Sophonias
+Aggaeus
+Zacharias
+Malachias
+Matthaeus
+Marcus
+Lucas
+Ioannes
+Actus Apostolorum
+Ad Romanos
+1 Ad Corinthios
+2 Ad Corinthios
+Ad Galatas
+Ad Ephesios
+Ad Philippenses
+Ad Colossenses
+1 Ad Thessalonicenses
+2 Ad Thessalonicenses
+1 Ad Timotheum
+2 Ad Timotheum
+Ad Titum
+Ad Philemonem
+Ad Hebraeos
+Iacobi
+1 Petri
+2 Petri
+1 Ioannis
+2 Ioannis
+3 Ioannis
+Iudae
+Apocalypsis
+Tobiae
+Iudith
+Sapientia
+Ecclesiasticus
+Baruch
+1 Machabaeorum
+2 Machabaeorum

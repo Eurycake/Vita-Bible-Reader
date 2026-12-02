@@ -34,9 +34,11 @@ vita-pack-vpk -s param.sfo -b eboot.bin ^
     --add sce_sys/livearea/contents/startup.png=sce_sys/livearea/contents/startup.png ^
     --add sce_sys/livearea/contents/template.xml=sce_sys/livearea/contents/template.xml ^
     --add data/versions.txt=data/versions.txt ^
+    --add data/books.txt=data/books.txt ^
     --add data/font.ttf=data/font.ttf ^
     --add data/font_bold.ttf=data/font_bold.ttf --add data/font_italic.ttf=data/font_italic.ttf ^
     --add data/guide=data/guide ^
+    --add data/fonts=data/fonts ^
     --add LICENSE-FONTS.txt=data/LICENSE-FONTS.txt ^
     VitaBibleReader.vpk || goto :fail
 

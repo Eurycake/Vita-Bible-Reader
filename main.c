@@ -1,6 +1,4 @@
-// Vita Bible Reader (PS Vita HENkaku homebrew)
-// - No Bible text is bundled. On first run the user can use the built-in public-domain catalog
-//   or discover public XML repositories on GitHub, converted to a compact offline format.
+
 #include <vita2d.h>
 #include <psp2/ctrl.h>
 #include <psp2/touch.h>
@@ -34,8 +32,6 @@ int sceSslInit(unsigned int poolSize);
 #define SCR_H 544
 #define HEADER_H 40
 #define FOOTER_H 18
-#define MARGIN_L 46
-#define MARGIN_R 24
 #define DATA_DIR "ux0:data/VitaBible"
 #define STATE_FILE DATA_DIR "/state.txt"
 #define MARKS_FILE DATA_DIR "/marks.txt"
@@ -45,7 +41,7 @@ int sceSslInit(unsigned int poolSize);
 #define IMPORT_DIR DATA_DIR "/import"
 #define DEFAULT_BASE "https://raw.githubusercontent.com/seven1m/open-bibles/master/"
 
-int _newlib_heap_size_user = 96 * 1024 * 1024; // room for large downloads (Douay-Rheims USFX is ~17 MB)
+int _newlib_heap_size_user = 96 * 1024 * 1024;
 
 static const char *BOOKS[73] = {
 	"Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth",
@@ -57,9 +53,8 @@ static const char *BOOKS[73] = {
 	"2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians",
 	"2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James",
 	"1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation",
-	"Tobit", "Judith", "Wisdom", "Sirach", "Baruch", "1 Maccabees", "2 Maccabees"}; // 67-73 = Catholic deuterocanon
+	"Tobit", "Judith", "Wisdom", "Sirach", "Baruch", "1 Maccabees", "2 Maccabees"};
 
-// verse of the day candidates: book, chapter, verse
 static const short VOTD[][3] = {
 	{43, 3, 16}, {19, 23, 1}, {45, 8, 28}, {50, 4, 13}, {20, 3, 5}, {24, 29, 11}, {6, 1, 9},
 	{23, 41, 10}, {40, 11, 28}, {46, 13, 4}, {19, 46, 1}, {45, 12, 2}, {49, 2, 8}, {58, 11, 1},
@@ -68,7 +63,7 @@ static const short VOTD[][3] = {
 	{47, 5, 17}, {51, 3, 23}};
 #define NVOTD ((int)(sizeof(VOTD) / sizeof(VOTD[0])))
 
-// ---------------------------------------------------------------- data model
+// ---- Data Model
 typedef struct { unsigned char b, c, v; const char *t; } Verse;
 typedef struct {
 	char *buf; Verse *v; int n;
@@ -86,7 +81,7 @@ static char g_supStr[256][8];
 
 static Bible g_bib[2];
 static int nbk(void) { for (int b = 73; b > 66; b--) if (g_bib[0].nCh[b]) return 73; return 66; }
-static int g_cmp = -1; // installed index loaded as compare, -1 = off
+static int g_cmp = -1;
 static Source *g_src; static int g_nsrc;
 static Installed g_inst[96]; static int g_ninst;
 static Mark g_marks[3000]; static int g_nmarks;
@@ -99,34 +94,44 @@ enum { S_HOME, S_BOOKS, S_CHAPTERS, S_READ, S_LANG, S_VER, S_LIST, S_SETTINGS, S
 enum { LK_VERSIONS, LK_CMP, LK_SEARCH, LK_MARKS, LK_SESS };
 
 static vita2d_pgf *g_font;
+static vita2d_pvf *g_pvf;
 #define FONT_MAX_PX 48
 static unsigned char *g_ttfBuf[5];
 static unsigned int g_ttfLen[5];
 static FT_Library g_ftLib;
 static FT_Face g_ftFace[2];
 static vita2d_font *g_vf[5][FONT_MAX_PX + 1];
+#define N_SCRIPT_FONTS 13
+static unsigned char *g_sfBuf[N_SCRIPT_FONTS];
+static unsigned int g_sfLen[N_SCRIPT_FONTS];
+static unsigned char g_sfTried[N_SCRIPT_FONTS];
+static vita2d_font *g_sfFont[N_SCRIPT_FONTS][FONT_MAX_PX + 1];
+static unsigned char g_sysSeen[1024];
+static int g_sysGlyphCount;
+static int g_sysResetPending;
+static unsigned int g_sysLastResetKey;
+static int g_sysCjkAdv[3][FONT_MAX_PX + 1];
 static int g_screen = S_HOME, g_prim = -1;
 static int g_book = 43, g_chap = 1, g_cur = 1;
-static int g_night = 0, g_sizeIdx = 3, g_planIdx = 0, g_insecure = 0;
+static int g_night = 0, g_sizeIdx = 3, g_insecure = 0;
 static float g_scroll = 0;
-static int g_sel = 0, g_top = 0; // generic list selection
+static int g_sel = 0, g_top = 0;
 
-// Per-screen saved cursor & scroll state so going back preserves position
 static int g_prevScreen = -1;
 static int g_scrSel[14], g_scrTop[14], g_scrInit[14];
 static int g_listKind;
-static int g_lstSel[2], g_lstTop[2], g_lstInit[2]; // remembered cursor for the version / compare lists
-static int g_setupHasBack = 0;                  // a Bible was downloaded/imported during setup: the wizard is finished
-static int g_inSetup = 0, g_setupFromHome = 0;  // first-run setup wizard is active / was opened from Home instead of at launch
-// Sub-screens of the wizard (Local files, Download Bibles...) may step back to the wizard until something is installed.
+static int g_lstSel[2], g_lstTop[2], g_lstInit[2];
+static int g_setupHasBack = 0;
+static int g_inSetup = 0, g_setupFromHome = 0;
+
 #define SETUP_BACK() (g_inSetup && !g_setupHasBack)
-#define LANG_OFF() (SETUP_BACK() ? 0 : 1) // "Local files" row at the top of the Import menu (not during first setup)
+#define LANG_OFF() (SETUP_BACK() ? 0 : 1)
 
 static char g_guideNotes[GUIDE_COUNT][256];
-static int g_guideSel = 0;        // 0 = The Good News featured banner, 1..19 = feeling pills
-static int g_guideCol = 0;        // remembered column (0..3) when moving between 0 and grid
-static int g_guideIdx = 0;        // active lesson index 0..19
-static int g_glSel = 0;           // focused card inside lesson (0..nVerses-1 = verses, nVerses..nVerses+5 = Observe..MyNotes)
+static int g_guideSel = 0;
+static int g_guideCol = 0;
+static int g_guideIdx = 0;
+static int g_glSel = 0;
 static int g_glScroll = 0, g_glMaxScroll = 0;
 static int g_glCardY[12], g_glCardH[12], g_glCardCount = 0;
 static char *g_guideLangBuf = NULL;
@@ -166,8 +171,6 @@ static void nav_to_screen(int dst, int resetPos)
 	}
 }
 
-// Opens the S_LIST screen for a list kind, remembering where the cursor was last time for the Bible lists.
-// Search results / bookmarks are rebuilt each time, so those start at the top.
 static void open_list(int kind)
 {
 	if (g_screen >= 0 && g_screen < 14 && g_screen != S_READ && g_screen != S_HOME && g_screen != S_SETUP)
@@ -182,15 +185,16 @@ static void open_list(int kind)
 static char g_filter[64];
 static char g_base[256] = DEFAULT_BASE;
 static char g_msg[160];
-static int g_off = 0; // book layout: 1 = this chapter's first page sits on the RIGHT page of its first spread (previous chapter's last page is on the left)
-static int g_layout = 2, g_bold = 0, g_page = 0, g_theme = 0; // layout: 0 scroll, 1 page, 2 book (two pages)
-static int g_appLang = 0, g_flipSound = 0, g_inCurlTex = 0, g_votdPop = 0;
-static int g_ui = 0, g_popSel = 0, g_setSel = 0; // reader overlays: 1 settings, 2 version
+static int g_off = 0;
+static int g_layout = 2, g_bold = 0, g_page = 0, g_theme = 0;
+static int g_appLang = 0, g_inCurlTex = 0, g_votdPop = 0;
+static int g_ui = 0, g_popSel = 0, g_setSel = 0;
 static int g_verseBar = 0;
-static int g_selActive, g_selA, g_selB;           // word selection
+static int g_selActive, g_selA, g_selB;
+static int g_animActive;
 static float g_dragX;
 static char g_toast[80]; static int g_toastT;
-static int g_tNow, g_tStart, g_tRel, g_tx, g_ty, g_flushInput;   // touch & post-modal input flush
+static int g_tNow, g_tStart, g_tRel, g_tx, g_ty, g_flushInput;
 #define NSIZES 8
 static const float SIZES[NSIZES] = {0.8f, 0.9f, 1.0f, 1.1f, 1.25f, 1.4f, 1.6f, 1.8f};
 
@@ -226,107 +230,106 @@ static void fmt_date(long long tk, char *o, int sz)
 }
 static Row *g_rows; static int g_nrows;
 
-// ---------------------------------------------------------------- UI translations (menus & UI only)
+// ---- UI Translations
 #define N_APP_LANGS 44
 static const char *APP_LANG_NAMES[N_APP_LANGS] = {"English", "Español", "Português", "Français", "Deutsch", "Italiano", "Polski", "Nederlands", "Română", "Magyar", "Čeština", "Slovenčina", "Hrvatski", "Srpski", "Slovenščina", "Svenska", "Norsk", "Dansk", "Suomi", "Latviešu", "Lietuvių", "Eesti", "Català", "Русский", "Українська", "Български", "Türkçe", "Tagalog", "Cebuano", "Ilonggo", "Ilokano", "Waray", "Bahasa Indonesia", "Bahasa Melayu", "Tiếng Việt", "Kiswahili", "Afrikaans", "Yoruba", "Igbo", "isiZulu", "Shona", "Chichewa", "Malagasy", "Kreyòl Ayisyen"};
 enum {
-	T_APP_TITLE, T_SEARCH_PH, T_VOTD, T_QUICK_CARDS, T_READING_PLAN, T_BOOKMARKS, T_NOTES, T_HIGHLIGHTS, T_SAVED,
-	T_ACTIONS, T_CONTINUE, T_BROWSE_BOOKS, T_COMPARE_MODE, T_DOWNLOAD, T_SETTINGS, T_EXIT,
-	T_OPEN, T_READ, T_SEARCH, T_DARK_MODE, T_LIGHT_MODE, T_BACK, T_HOME, T_CLOSE, T_CANCEL, T_OFF, T_ON,
-	T_READER_SETTINGS, T_LAYOUT, T_TEXT_SIZE, T_BOLD_TEXT, T_THEME, T_MODE, T_DARK, T_LIGHT,
-	T_SWITCH_VER, T_VER1, T_VER2, T_CHOOSE_BOOK, T_CHOOSE_CHAP, T_CHAPTERS, T_CURRENT_BOOK,
-	T_DOWNLOAD_BIBLES, T_FILTER, T_APP_LANG, T_FLIP_SOUND, T_UPDATE, T_UPDATE_SOON, T_UPDATE_MSG,
-	T_INSTALLED_VER, T_PREV, T_NEXT, T_VERSIONS, T_COUNT
+		T_APP_TITLE, T_SEARCH_PH, T_VOTD, T_QUICK_CARDS, T_READING_PLAN, T_BOOKMARKS, T_NOTES, T_HIGHLIGHTS,
+	T_SAVED, T_CONTINUE, T_BROWSE_BOOKS, T_COMPARE_MODE, T_DOWNLOAD, T_SETTINGS, T_EXIT, T_OPEN,
+	T_READ, T_SEARCH, T_DARK_MODE, T_LIGHT_MODE, T_BACK, T_HOME, T_CLOSE, T_CANCEL,
+	T_OFF, T_ON, T_READER_SETTINGS, T_LAYOUT, T_TEXT_SIZE, T_BOLD_TEXT, T_THEME, T_SWITCH_VER,
+	T_VER1, T_VER2, T_APP_LANG, T_UPDATE, T_UPDATE_SOON, T_UPDATE_MSG, T_INSTALLED_VER, T_PREV,
+	T_NEXT, T_VERSIONS, T_COUNT
 };
 static const char *UI_STR[N_APP_LANGS][T_COUNT] = {
-	// English
-	{"Vita Bible Reader", "Search the Bible...", "VERSE OF THE DAY", "QUICK CARDS", "Reading Guide", "Bookmarks", "Notes", "Highlights", "saved", "ACTIONS", "Continue Reading", "Browse Books", "Parallel Mode", "Import", "Settings", "Exit", "Open", "Read", "Search", "Dark Mode", "Light Mode", "Back", "Home", "Close", "Cancel", "Off", "On", "Reader Settings", "Layout", "Text size", "Bold text", "Material theme", "Mode", "Dark", "Light", "Switch Version", "Version 1", "Version 2", "Choose Book", "Choose Chapter", "Chapters", "Current book", "Download Bibles", "Filter", "App Language", "Page Flip Sound", "Update", "Not available yet", "Online updates are not available yet.", "Installed versions", "Prev", "Next", "Versions"},
-	// Español
-	{"Vita Lector Bíblico", "Buscar en la Biblia...", "VERSÍCULO DEL DÍA", "TARJETAS RÁPIDAS", "Guía de Lectura", "Marcadores", "Notas", "Resaltados", "guardados", "ACCIONES", "Seguir Leyendo", "Explorar Libros", "Modo Comparar", "Importar", "Ajustes", "Salir", "Abrir", "Leer", "Buscar", "Modo Oscuro", "Modo Claro", "Atrás", "Inicio", "Cerrar", "Cancelar", "No", "Sí", "Ajustes de Lectura", "Diseño", "Tamaño de texto", "Negrita", "Tema", "Modo", "Oscuro", "Claro", "Cambiar Versión", "Versión 1", "Versión 2", "Elegir Libro", "Elegir Capítulo", "Capítulos", "Libro actual", "Descargar Biblias", "Filtrar", "Idioma de la App", "Sonido de Página", "Actualizar", "No disponible aún", "Las actualizaciones aún no están disponibles.", "Versiones instaladas", "Ant", "Sig", "Versiones"},
-	// Português
-	{"Vita Leitor Bíblico", "Pesquisar na Bíblia...", "VERSÍCULO DO DIA", "CARTÕES RÁPIDOS", "Guia de Leitura", "Favoritos", "Notas", "Destaques", "salvos", "AÇÕES", "Continuar Lendo", "Explorar Livros", "Modo Comparar", "Importar", "Configurações", "Sair", "Abrir", "Ler", "Pesquisar", "Modo Escuro", "Modo Claro", "Voltar", "Início", "Fechar", "Cancelar", "Não", "Sim", "Config. de Leitura", "Layout", "Tamanho do texto", "Negrito", "Tema", "Modo", "Escuro", "Claro", "Trocar Versão", "Versão 1", "Versão 2", "Escolher Livro", "Escolher Capítulo", "Capítulos", "Livro atual", "Baixar Bíblias", "Filtrar", "Idioma do App", "Som de Página", "Atualizar", "Ainda indisponível", "Atualizações ainda não estão disponíveis.", "Versões instaladas", "Ant", "Próx", "Versões"},
-	// Français
-	{"Vita Lecteur Biblique", "Chercher dans la Bible...", "VERSET DU JOUR", "CARTES RAPIDES", "Guide de Lecture", "Signets", "Notes", "Surlignages", "enregistrés", "ACTIONS", "Continuer", "Parcourir les Livres", "Mode Comparer", "Importer", "Paramètres", "Quitter", "Ouvrir", "Lire", "Chercher", "Mode Sombre", "Mode Clair", "Retour", "Accueil", "Fermer", "Annuler", "Non", "Oui", "Paramètres de Lecture", "Disposition", "Taille du texte", "Gras", "Thème", "Mode", "Sombre", "Clair", "Changer de Version", "Version 1", "Version 2", "Choisir un Livre", "Choisir un Chapitre", "Chapitres", "Livre actuel", "Télécharger des Bibles", "Filtrer", "Langue de l'App", "Son de Page", "Mise à jour", "Pas encore disponible", "Les mises à jour ne sont pas encore disponibles.", "Versions installées", "Préc", "Suiv", "Versions"},
-	// Deutsch
-	{"Vita Bibelleser", "Bibel durchsuchen...", "VERS DES TAGES", "SCHNELLKARTEN", "Leseführer", "Lesezeichen", "Notizen", "Markierungen", "gespeichert", "AKTIONEN", "Weiterlesen", "Bücher durchsuchen", "Vergleichsmodus", "Importieren", "Einstellungen", "Beenden", "Öffnen", "Lesen", "Suchen", "Dunkelmodus", "Hellmodus", "Zurück", "Start", "Schließen", "Abbrechen", "Aus", "Ein", "Leseeinstellungen", "Layout", "Textgröße", "Fettgedruckt", "Design", "Modus", "Dunkel", "Hell", "Version wechseln", "Version 1", "Version 2", "Buch wählen", "Kapitel wählen", "Kapitel", "Aktuelles Buch", "Bibeln laden", "Filtern", "App-Sprache", "Umblätterton", "Aktualisieren", "Noch nicht verfügbar", "Online-Updates sind noch nicht verfügbar.", "Installierte Versionen", "Zurück", "Weiter", "Versionen"},
-	// Italiano
-	{"Vita Lettore Biblico", "Cerca nella Bibbia...", "VERSETTO DEL GIORNO", "SCHEDE RAPIDE", "Guida alla Lettura", "Segnalibri", "Note", "Evidenziazioni", "salvati", "AZIONI", "Continua Lettura", "Sfoglia Libri", "Modalità Confronto", "Importa", "Impostazioni", "Esci", "Apri", "Leggi", "Cerca", "Modalità Scura", "Modalità Chiara", "Indietro", "Home", "Chiudi", "Annulla", "No", "Sì", "Impostazioni Lettura", "Layout", "Dimensione testo", "Grassetto", "Tema", "Modalità", "Scuro", "Chiaro", "Cambia Versione", "Versione 1", "Versione 2", "Scegli Libro", "Scegli Capitolo", "Capitoli", "Libro attuale", "Scarica Bibbie", "Filtra", "Lingua dell'App", "Suono Pagina", "Aggiorna", "Non disponibile", "Gli aggiornamenti non sono ancora disponibili.", "Versioni installate", "Prec", "Succ", "Versioni"},
-	// Polski
-	{"Vita Czytnik Biblii", "Szukaj w Biblii...", "WERSET DNIA", "SZYBKIE KARTY", "Przewodnik Czytania", "Zakładki", "Notatki", "Zaznaczenia", "zapisane", "AKCJE", "Czytaj Dalej", "Przeglądaj Księgi", "Tryb Porównania", "Importuj", "Ustawienia", "Wyjdź", "Otwórz", "Czytaj", "Szukaj", "Tryb Ciemny", "Tryb Jasny", "Wstecz", "Start", "Zamknij", "Anuluj", "Wył", "Wł", "Ustawienia Czytania", "Układ", "Rozmiar tekstu", "Pogrubienie", "Motyw", "Tryb", "Ciemny", "Jasny", "Zmień Przekład", "Wersja 1", "Wersja 2", "Wybierz Księgę", "Wybierz Rozdział", "Rozdziały", "Bieżąca księga", "Pobierz Biblie", "Filtruj", "Język Aplikacji", "Dźwięk Strony", "Aktualizuj", "Jeszcze niedostępne", "Aktualizacje online nie są jeszcze dostępne.", "Zainstalowane wersje", "Poprz", "Nast", "Przekłady"},
-	// Nederlands
-	{"Vita Bijbellezer", "Zoek in de Bijbel...", "VERS VAN DE DAG", "SNELKAARTEN", "Leesgids", "Bladwijzers", "Notities", "Markeringen", "opgeslagen", "ACTIES", "Verder Lezen", "Boeken Bladeren", "Vergelijkmodus", "Importeren", "Instellingen", "Afsluiten", "Openen", "Lezen", "Zoeken", "Donkere Modus", "Lichte Modus", "Terug", "Home", "Sluiten", "Annuleren", "Uit", "Aan", "Leesinstellingen", "Indeling", "Tekstgrootte", "Vetgedrukt", "Thema", "Modus", "Donker", "Licht", "Versie Wisselen", "Versie 1", "Versie 2", "Kies Boek", "Kies Hoofdstuk", "Hoofdstukken", "Huidig boek", "Bijbels Downloaden", "Filteren", "App-taal", "Bladzijdegeluid", "Bijwerken", "Nog niet beschikbaar", "Online updates zijn nog niet beschikbaar.", "Geïnstalleerde versies", "Vorige", "Volgende", "Versies"},
-	// Română
-	{"Vita Cititor Biblic", "Caută în Biblie...", "VERSETUL ZILEI", "CARDURI RAPIDE", "Ghid de Citire", "Semne de carte", "Note", "Evidențieri", "salvate", "ACȚIUNI", "Continuă Citirea", "Răsfoiește Cărți", "Mod Comparare", "Importă", "Setări", "Ieșire", "Deschide", "Citește", "Caută", "Mod Întunecat", "Mod Luminos", "Înapoi", "Acasă", "Închide", "Anulează", "Oprit", "Pornit", "Setări Citire", "Aspect", "Mărime text", "Text aldin", "Temă", "Mod", "Întunecat", "Luminos", "Schimbă Versiunea", "Versiunea 1", "Versiunea 2", "Alege Cartea", "Alege Capitolul", "Capitole", "Cartea curentă", "Descarcă Biblii", "Filtrează", "Limba Aplicației", "Sunet Pagină", "Actualizare", "Indisponibil încă", "Actualizările online nu sunt disponibile încă.", "Versiuni instalate", "Ant", "Urm", "Versiuni"},
-	// Magyar
-	{"Vita Bibliaolvasó", "Keresés a Bibliában...", "NAPI IGEVERS", "GYORSKÁRTYÁK", "Olvasási Útmutató", "Könyvjelzők", "Jegyzetek", "Kiemelések", "mentve", "MŰVELETEK", "Olvasás Folytatása", "Könyvek Böngészése", "Összehasonlítás", "Importálás", "Beállítások", "Kilépés", "Megnyitás", "Olvasás", "Keresés", "Sötét Mód", "Világos Mód", "Vissza", "Kezdőlap", "Bezárás", "Mégse", "Ki", "Be", "Olvasási Beállítások", "Elrendezés", "Betűméret", "Félkövér", "Téma", "Mód", "Sötét", "Világos", "Fordítás Váltása", "1. Fordítás", "2. Fordítás", "Könyv Választása", "Fejezet Választása", "Fejezetek", "Aktuális könyv", "Bibliák Letöltése", "Szűrés", "App Nyelve", "Lapozási Hang", "Frissítés", "Még nem elérhető", "Az online frissítések még nem elérhetők.", "Telepített fordítások", "Előző", "Köv", "Fordítások"},
-	// Čeština
-	{"Vita Čtečka Bible", "Hledat v Bibli...", "VERŠ DNE", "RYCHLÉ KARTY", "Průvodce Čtením", "Záložky", "Poznámky", "Zvýraznění", "uloženo", "AKCE", "Pokračovat ve čtení", "Procházet Knihy", "Porovnání", "Importovat", "Nastavení", "Ukončit", "Otevřít", "Číst", "Hledat", "Tmavý Režim", "Světlý Režim", "Zpět", "Domů", "Zavřít", "Zrušit", "Vyp", "Zap", "Nastavení Čtení", "Rozložení", "Velikost textu", "Tučné písmo", "Motiv", "Režim", "Tmavý", "Světlý", "Přepnout Překlad", "Verze 1", "Verze 2", "Vybrat Knihu", "Vybrat Kapitolu", "Kapitoly", "Aktuální kniha", "Stáhnout Bible", "Filtrovat", "Jazyk Aplikace", "Zvuk Stránky", "Aktualizace", "Zatím nedostupné", "Online aktualizace zatím nejsou dostupné.", "Nainstalované verze", "Předch", "Další", "Překlady"},
-	// Slovenčina
-	{"Vita Čítačka Biblie", "Hľadať v Biblii...", "VERŠ DŇA", "RÝCHLE KARTY", "Sprievodca Čítaním", "Záložky", "Poznámky", "Zvýraznenia", "uložené", "AKCIE", "Pokračovať v čítaní", "Prehliadať Knihy", "Porovnanie", "Importovať", "Nastavenia", "Ukončiť", "Otvoriť", "Čítať", "Hľadať", "Tmavý Režim", "Svetlý Režim", "Späť", "Domov", "Zavrieť", "Zrušiť", "Vyp", "Zap", "Nastavenia Čítania", "Rozloženie", "Veľkosť textu", "Tučné písmo", "Motív", "Režim", "Tmavý", "Svetlý", "Prepnúť Preklad", "Verzia 1", "Verzia 2", "Vybrať Knihu", "Vybrať Kapitolu", "Kapitoly", "Aktuálna kniha", "Stiahnuť Biblie", "Filtrovať", "Jazyk Aplikácie", "Zvuk Stránky", "Aktualizovať", "Zatiaľ nedostupné", "Online aktualizácie zatiaľ nie sú dostupné.", "Nainštalované verzie", "Predch", "Ďalšia", "Preklady"},
-	// Hrvatski
-	{"Vita Čitač Biblije", "Pretraži Bibliju...", "STIH DANA", "BRZE KARTICE", "Vodič za Čitanje", "Oznake", "Bilješke", "Isticanja", "spremljeno", "RADNJE", "Nastavi Čitati", "Pregledaj Knjige", "Usporedba", "Uvezi", "Postavke", "Izlaz", "Otvori", "Čitaj", "Traži", "Tamni Način", "Svijetli Način", "Natrag", "Početna", "Zatvori", "Odustani", "Isklj", "Uklj", "Postavke Čitanja", "Raspored", "Veličina teksta", "Podebljano", "Tema", "Način", "Tamni", "Svijetli", "Promijeni Prijevod", "Verzija 1", "Verzija 2", "Odaberi Knjigu", "Odaberi Poglavlje", "Poglavlja", "Trenutna knjiga", "Preuzmi Biblije", "Filtriraj", "Jezik Aplikacije", "Zvuk Stranice", "Ažuriraj", "Još nije dostupno", "Online ažuriranja još nisu dostupna.", "Instalirane verzije", "Preth", "Sljed", "Prijevodi"},
-	// Srpski
-	{"Vita Čitač Biblije", "Pretraži Bibliju...", "STIH DANA", "BRZE KARTICE", "Vodič za Čitanje", "Obeleživači", "Beleške", "Isticanja", "sačuvano", "RADNJE", "Nastavi Čitanje", "Pregledaj Knjige", "Poređenje", "Uvezi", "Podešavanja", "Izlaz", "Otvori", "Čitaj", "Traži", "Tamni Režim", "Svetli Režim", "Nazad", "Početna", "Zatvori", "Otkaži", "Isklj", "Uklj", "Podešavanja Čitanja", "Raspored", "Veličina teksta", "Podebljano", "Tema", "Režim", "Tamni", "Svetli", "Promeni Prevod", "Verzija 1", "Verzija 2", "Izaberi Knjigu", "Izaberi Poglavlje", "Poglavlja", "Trenutna knjiga", "Preuzmi Biblije", "Filtriraj", "Jezik Aplikacije", "Zvuk Stranice", "Ažuriraj", "Još nije dostupno", "Online ažuriranja još nisu dostupna.", "Instalirane verzije", "Preth", "Sled", "Prevodi"},
-	// Slovenščina
-	{"Vita Bralnik Biblije", "Išči v Bibliji...", "VERZ DNEVA", "HITRE KARTICE", "Vodnik za Branje", "Zaznamki", "Opombe", "Oznake", "shranjeno", "DEJANJA", "Nadaljuj Branje", "Brskaj Knjige", "Primerjava", "Uvozi", "Nastavitve", "Izhod", "Odpri", "Beri", "Išči", "Temni Način", "Svetli Način", "Nazaj", "Domov", "Zapri", "Prekliči", "Izkl", "Vkl", "Nastavitve Branja", "Postavitev", "Velikost besedila", "Krepko", "Tema", "Način", "Temni", "Svetli", "Zamenjaj Prevod", "Različica 1", "Različica 2", "Izberi Knjigo", "Izberi Poglavje", "Poglavja", "Trenutna knjiga", "Prenesi Biblije", "Filtriraj", "Jezik Aplikacije", "Zvok Strani", "Posodobi", "Še ni na voljo", "Spletne posodobitve še niso na voljo.", "Nameščene različice", "Prej", "Nasl", "Prevodi"},
-	// Svenska
-	{"Vita Bibelläsare", "Sök i Bibeln...", "DAGENS VERS", "SNABBKORT", "Läsguide", "Bokmärken", "Anteckningar", "Markeringar", "sparade", "ÅTGÄRDER", "Fortsätt Läsa", "Bläddra Böcker", "Jämförläge", "Importera", "Inställningar", "Avsluta", "Öppna", "Läs", "Sök", "Mörkt Läge", "Ljust Läge", "Tillbaka", "Hem", "Stäng", "Avbryt", "Av", "På", "Läsinställningar", "Layout", "Textstorlek", "Fet stil", "Tema", "Läge", "Mörkt", "Ljust", "Byt Översättning", "Version 1", "Version 2", "Välj Bok", "Välj Kapitel", "Kapitel", "Aktuell bok", "Ladda ner Biblar", "Filtrera", "App-språk", "Bläddringsljud", "Uppdatera", "Inte tillgängligt än", "Onlineuppdateringar är inte tillgängliga än.", "Installerade versioner", "Föreg", "Nästa", "Versioner"},
-	// Norsk
-	{"Vita Bibelleser", "Søk i Bibelen...", "DAGENS VERS", "HURTIGKORT", "Leseguide", "Bokmerker", "Notater", "Uthevinger", "lagret", "HANDLINGER", "Fortsett å Lese", "Bla i Bøker", "Sammenlign", "Importer", "Innstillinger", "Avslutt", "Åpne", "Les", "Søk", "Mørk Modus", "Lys Modus", "Tilbake", "Hjem", "Lukk", "Avbryt", "Av", "På", "Leseinnstillinger", "Oppsett", "Tekststørrelse", "Fet tekst", "Tema", "Modus", "Mørk", "Lys", "Bytt Versjon", "Versjon 1", "Versjon 2", "Velg Bok", "Velg Kapittel", "Kapitler", "Nåværende bok", "Last ned Bibler", "Filtrer", "App-språk", "Sidebladingslyd", "Oppdater", "Ikke tilgjengelig ennå", "Nettoppdateringer er ikke tilgjengelige ennå.", "Installerte versjoner", "Forr", "Neste", "Versjoner"},
-	// Dansk
-	{"Vita Bibellæser", "Søg i Bibelen...", "DAGENS VERS", "HURTIGKORT", "Læseguide", "Bogmærker", "Noter", "Fremhævninger", "gemt", "HANDLINGER", "Fortsæt Læsning", "Gennemse Bøger", "Sammenlign", "Import", "Indstillinger", "Afslut", "Åbn", "Læs", "Søg", "Mørk Tilstand", "Lys Tilstand", "Tilbage", "Hjem", "Luk", "Annuller", "Fra", "Til", "Læseindstillinger", "Layout", "Tekststørrelse", "Fed skrift", "Tema", "Tilstand", "Mørk", "Lys", "Skift Version", "Version 1", "Version 2", "Vælg Bog", "Vælg Kapitel", "Kapitler", "Nuværende bog", "Download Bibler", "Filtrer", "App-sprog", "Sidevendingslyd", "Opdater", "Ikke tilgængelig endnu", "Onlineopdateringer er ikke tilgængelige endnu.", "Installerede versioner", "Forr", "Næste", "Versioner"},
-	// Suomi
-	{"Vita Raamattulukija", "Etsi Raamatusta...", "PÄIVÄN JAE", "PIKAKORTIT", "Lukuopas", "Kirjanmerkit", "Muistiinpanot", "Korostukset", "tallennettu", "TOIMINNOT", "Jatka Lukemista", "Selaa Kirjoja", "Vertailutila", "Tuo", "Asetukset", "Poistu", "Avaa", "Lue", "Hae", "Tumma Tila", "Vaalea Tila", "Takaisin", "Koti", "Sulje", "Peruuta", "Pois", "Päällä", "Lukuasetukset", "Asettelu", "Tekstin koko", "Lihavoitu", "Teema", "Tila", "Tumma", "Vaalea", "Vaihda Käännös", "Versio 1", "Versio 2", "Valitse Kirja", "Valitse Luku", "Luvut", "Nykyinen kirja", "Lataa Raamattuja", "Suodata", "Sovelluksen Kieli", "Sivunkääntöääni", "Päivitä", "Ei vielä saatavilla", "Verkkopäivitykset eivät ole vielä saatavilla.", "Asennetut käännökset", "Edell", "Seur", "Käännökset"},
-	// Latviešu
-	{"Vita Bībeles Lasītājs", "Meklēt Bībelē...", "DIENAS PANTS", "ĀTRĀS KARTES", "Lasīšanas Ceļvedis", "Grāmatzīmes", "Piezīmes", "Izcēlumi", "saglabāti", "DARBĪBAS", "Turpināt Lasīt", "Pārlūkot Grāmatas", "Salīdzināšana", "Importēt", "Iestatījumi", "Iziet", "Atvērt", "Lasīt", "Meklēt", "Tumšais Režīms", "Gaišais Režīms", "Atpakaļ", "Sākums", "Aizvērt", "Atcelt", "Izsl", "Iesl", "Lasīšanas Iestatījumi", "Izkārtojums", "Teksta izmērs", "Treknraksts", "Tēma", "Režīms", "Tumšs", "Gaišs", "Mainīt Tulkojumu", "Versija 1", "Versija 2", "Izvēlēties Grāmatu", "Izvēlēties Nodaļu", "Nodaļas", "Pašreizējā grāmata", "Lejupielādēt Bībeles", "Filtrēt", "Lietotnes Valoda", "Lapas Skaņa", "Atjaunināt", "Vēl nav pieejams", "Tiešsaistes atjauninājumi vēl nav pieejami.", "Instalētās versijas", "Iepr", "Nāk", "Versijas"},
-	// Lietuvių
-	{"Vita Biblijos Skaityklė", "Ieškoti Biblijoje...", "DIENOS EILUTĖ", "GREITOS KORTELĖS", "Skaitymo Vadovas", "Žymės", "Pastabos", "Paryškinimai", "išsaugota", "VEIKSMAI", "Tęsti Skaitymą", "Naršyti Knygas", "Palyginimas", "Importuoti", "Nustatymai", "Išeiti", "Atidaryti", "Skaityti", "Ieškoti", "Tamsus Režimas", "Šviesus Režimas", "Atgal", "Pradžia", "Uždaryti", "Atšaukti", "Išj", "Įj", "Skaitymo Nustatymai", "Išdėstymas", "Teksto dydis", "Paryškintas", "Tema", "Režimas", "Tamsus", "Šviesus", "Keisti Vertimą", "Versija 1", "Versija 2", "Pasirinkti Knygą", "Pasirinkti Skyrių", "Skyriai", "Dabartinė knyga", "Atsisiųsti Biblijas", "Filtruoti", "Programos Kalba", "Puslapio Garsas", "Atnaujinti", "Dar nepasiekiama", "Internetiniai atnaujinimai dar nepasiekiami.", "Įdiegtos versijos", "Ankst", "Kitas", "Versijos"},
-	// Eesti
-	{"Vita Piiblilugeja", "Otsi Piiblist...", "PÄEVA SALM", "KIIRKAARDID", "Lugemisjuhend", "Järjehoidjad", "Märkmed", "Esiletõstmised", "salvestatud", "TEGEVUSED", "Jätka Lugemist", "Sirvi Raamatuid", "Võrdlusrežiim", "Impordi", "Seaded", "Välju", "Ava", "Loe", "Otsi", "Tume Režiim", "Hele Režiim", "Tagasi", "Avaleht", "Sulge", "Tühista", "Väljas", "Sees", "Lugemisseaded", "Paigutus", "Teksti suurus", "Paks kiri", "Teema", "Režiim", "Tume", "Hele", "Vaheta Tõlget", "Versioon 1", "Versioon 2", "Vali Raamat", "Vali Peatükk", "Peatükid", "Praegune raamat", "Laadi alla Piibleid", "Filtreeri", "Rakenduse Keel", "Lehepööramise Heli", "Uuenda", "Pole veel saadaval", "Veebiuuendused pole veel saadaval.", "Paigaldatud versioonid", "Eelm", "Järgm", "Versioonid"},
-	// Català
-	{"Vita Lector Bíblic", "Cerca a la Bíblia...", "VERSET DEL DIA", "TARGETES RÀPIDES", "Guia de Lectura", "Marcadors", "Notes", "Ressaltats", "desats", "ACCIONS", "Continua Llegint", "Explora Llibres", "Mode Comparar", "Importa", "Configuració", "Surt", "Obre", "Llegeix", "Cerca", "Mode Fosc", "Mode Clar", "Enrere", "Inici", "Tanca", "Cancel·la", "No", "Sí", "Ajustos de Lectura", "Disseny", "Mida del text", "Negreta", "Tema", "Mode", "Fosc", "Clar", "Canvia Versió", "Versió 1", "Versió 2", "Tria Llibre", "Tria Capítol", "Capítols", "Llibre actual", "Descarrega Bíblies", "Filtra", "Idioma de l'App", "So de Pàgina", "Actualitza", "Encara no disponible", "Les actualitzacions encara no estan disponibles.", "Versions instal·lades", "Ant", "Seg", "Versions"},
-	// Русский
-	{"Vita Библия", "Поиск по Библии...", "СТИХ ДНЯ", "БЫСТРЫЕ КАРТЫ", "Путеводитель", "Закладки", "Заметки", "Выделения", "сохранено", "ДЕЙСТВИЯ", "Продолжить чтение", "Книги Библии", "Сравнение", "Импорт", "Настройки", "Выход", "Открыть", "Читать", "Поиск", "Тёмная тема", "Светлая тема", "Назад", "Главная", "Закрыть", "Отмена", "Выкл", "Вкл", "Настройки чтения", "Режим", "Размер шрифта", "Жирный шрифт", "Тема", "Вид", "Тёмный", "Светлый", "Сменить перевод", "Перевод 1", "Перевод 2", "Выбор книги", "Выбор главы", "Главы", "Текущая книга", "Скачать Библии", "Фильтр", "Язык приложения", "Звук страниц", "Обновление", "Пока недоступно", "Онлайн-обновления пока недоступны.", "Установленные переводы", "Пред", "След", "Переводы"},
-	// Українська
-	{"Vita Біблія", "Пошук у Біблії...", "ВІРШ ДНЯ", "ШВИДКІ КАРТКИ", "Путівник Читання", "Закладки", "Нотатки", "Виділення", "збережено", "ДІЇ", "Продовжити читання", "Книги Біблії", "Порівняння", "Імпорт", "Налаштування", "Вихід", "Відкрити", "Читати", "Пошук", "Темна тема", "Світла тема", "Назад", "Головна", "Закрити", "Скасувати", "Вимк", "Увімк", "Налаштування читання", "Макет", "Розмір тексту", "Жирний шрифт", "Тема", "Режим", "Темний", "Світлий", "Змінити переклад", "Переклад 1", "Переклад 2", "Вибір книги", "Вибір розділу", "Розділи", "Поточна книга", "Завантажити Біблії", "Фільтр", "Мова додатку", "Звук сторінок", "Оновлення", "Поки недоступно", "Онлайн-оновлення поки недоступні.", "Встановлені переклади", "Попер", "Наст", "Переклади"},
-	// Български
-	{"Vita Библия", "Търсене в Библията...", "СТИХ НА ДЕНЯ", "БЪРЗИ КАРТИ", "Наръчник за Четене", "Отметки", "Бележки", "Маркировки", "запазени", "ДЕЙСТВИЯ", "Продължи четенето", "Книги", "Сравнение", "Импортирай", "Настройки", "Изход", "Отвори", "Чети", "Търси", "Тъмен режим", "Светъл режим", "Назад", "Начало", "Затвори", "Отказ", "Изкл", "Вкл", "Настройки за четене", "Оформление", "Размер на текст", "Удебелен", "Тема", "Режим", "Тъмен", "Светъл", "Смяна на превод", "Версия 1", "Версия 2", "Избери книга", "Избери глава", "Глави", "Текуща книга", "Изтегли Библии", "Филтър", "Език на прилож.", "Звук на страница", "Актуализация", "Все още недостъпно", "Онлайн актуализациите все още не са достъпни.", "Инсталирани версии", "Предишна", "Следваща", "Преводи"},
-	// Türkçe
-	{"Vita Kutsal Kitap", "Kutsal Kitap'ta ara...", "GÜNÜN AYETİ", "HIZLI KARTLAR", "Okuma Rehberi", "Yer İmleri", "Notlar", "Vurgular", "kayıtlı", "EYLEMLER", "Okumaya Devam Et", "Kitaplara Göz At", "Karşılaştırma", "İçe Aktar", "Ayarlar", "Çıkış", "Aç", "Oku", "Ara", "Karanlık Mod", "Aydınlık Mod", "Geri", "Ana Sayfa", "Kapat", "İptal", "Kapalı", "Açık", "Okuma Ayarları", "Düzen", "Metin boyutu", "Kalın metin", "Tema", "Mod", "Karanlık", "Aydınlık", "Sürüm Değiştir", "Sürüm 1", "Sürüm 2", "Kitap Seç", "Bölüm Seç", "Bölümler", "Mevcut kitap", "Kutsal Kitap İndir", "Filtrele", "Uygulama Dili", "Sayfa Çevirme Sesi", "Güncelle", "Henüz mevcut değil", "Çevrimiçi güncellemeler henüz mevcut değil.", "Yüklü sürümler", "Önceki", "Sonraki", "Sürümler"},
-	// Tagalog
-	{"Vita Bible Reader", "Maghanap sa Bibliya...", "TALATA NG ARAW", "MABILISANG KARD", "Gabay sa Pagbasa", "Mga Bookmark", "Mga Tala", "Mga Highlight", "naka-save", "MGA GAWAIN", "Magpatuloy sa Pagbasa", "Mga Aklat", "Paghahambing", "Mag-import", "Mga Setting", "Lumabas", "Buksan", "Basahin", "Hanapin", "Dark Mode", "Light Mode", "Bumalik", "Home", "Isara", "Kanselahin", "Off", "On", "Mga Setting sa Pagbasa", "Layout", "Laki ng teksto", "Makapal na letra", "Tema", "Mode", "Madilim", "Maliwanag", "Palitan ang Bersyon", "Bersyon 1", "Bersyon 2", "Pumili ng Aklat", "Pumili ng Kabanata", "Mga Kabanata", "Kasalukuyang aklat", "Mag-download ng Bibliya", "Salain", "Wika ng App", "Tunog ng Pahina", "Update", "Hindi pa magagamit", "Hindi pa magagamit ang update sa ngayon.", "Mga naka-install na bersyon", "Nakaraan", "Susunod", "Mga Bersyon"},
-	// Cebuano
-	{"Vita Bible Reader", "Pangita sa Bibliya...", "BERSIKULO KARON", "DALI NGA KARD", "Giya sa Pagbasa", "Mga Bookmark", "Mga Nota", "Mga Highlight", "na-save", "MGA BUHAT", "Padayon sa Pagbasa", "Mga Basahon", "Pagtandi", "Pag-import", "Mga Setting", "Gawas", "Ablihi", "Basaha", "Pangita", "Dark Mode", "Light Mode", "Balik", "Home", "Sirad-i", "Kanselahon", "Off", "On", "Mga Setting sa Pagbasa", "Layout", "Gidak-on sa teksto", "Baga nga letra", "Tema", "Mode", "Ngitngit", "Hayag", "Ilisi ang Bersyon", "Bersyon 1", "Bersyon 2", "Pili ug Basahon", "Pili ug Kapitulo", "Mga Kapitulo", "Karon nga basahon", "Pag-download ug Bibliya", "Salain", "Pinulongan sa App", "Tingog sa Panid", "Update", "Wala pa magamit", "Wala pa magamit ang update karon.", "Mga na-install nga bersyon", "Miagi", "Sunod", "Mga Bersyon"},
-	// Ilonggo
-	{"Vita Bible Reader", "Mangita sa Biblia...", "BERSIKULO SUBONG", "MADASIG NGA KARD", "Giya sa Pagbasa", "Mga Bookmark", "Mga Tala", "Mga Highlight", "na-save", "MGA HIKOT", "Padayon sa Pagbasa", "Mga Libro", "Pagpaanggid", "Mag-import", "Mga Setting", "Gwa", "Buksan", "Basahon", "Mangita", "Dark Mode", "Light Mode", "Balik", "Home", "Sirad-i", "Kanselahon", "Off", "On", "Mga Setting sa Pagbasa", "Layout", "Kadakuon sang teksto", "Madamol nga letra", "Tema", "Mode", "Madulom", "Masanag", "Ilisan ang Bersyon", "Bersyon 1", "Bersyon 2", "Pili sang Libro", "Pili sang Kapitulo", "Mga Kapitulo", "Subong nga libro", "Mag-download sang Biblia", "Salain", "Linggwahe sang App", "Tunog sang Pahina", "Update", "Wala pa magamit", "Wala pa magamit ang update subong.", "Mga naka-install nga bersyon", "Nagligad", "Masunod", "Mga Bersyon"},
-	// Ilokano
-	{"Vita Bible Reader", "Agsapul iti Biblia...", "BERSIKULO ITA", "NAPARDAS A KARD", "Giya ti Panagbasa", "Dagiti Bookmark", "Dagiti Nota", "Dagiti Highlight", "naidulin", "DAGITI ARAMIDEN", "Ituloy nga Agbasa", "Dagiti Libro", "Panagidasig", "Ag-import", "Dagiti Setting", "Rummuar", "Lukatan", "Basaen", "Agsapul", "Dark Mode", "Light Mode", "Agsubli", "Home", "Irikep", "Kanselaren", "Off", "On", "Setting ti Panagbasa", "Layout", "Kadakkel ti teksto", "Napuskul a letra", "Tema", "Mode", "Nasipnget", "Nalawag", "Sukatan ti Bersion", "Bersion 1", "Bersion 2", "Agpili ti Libro", "Agpili ti Kapitulo", "Dagiti Kapitulo", "Agdama a libro", "Ag-download ti Biblia", "Sagaten", "Pagsasao ti App", "Uni ti Panid", "Update", "Awan pay", "Awan pay ti online update ita.", "Dagiti naka-install a bersion", "Napalabas", "Sumaruno", "Dagiti Bersion"},
-	// Waray
-	{"Vita Bible Reader", "Pamiling ha Biblia...", "BERSIKULO YANA", "MADAGMIT NGA KARD", "Giya ha Pagbasa", "Mga Bookmark", "Mga Tala", "Mga Highlight", "nahipatik", "MGA BURUHATON", "Padayon ha Pagbasa", "Mga Basahon", "Pagtanding", "Pag-import", "Mga Setting", "Gawas", "Abrihi", "Basaha", "Pamiling", "Dark Mode", "Light Mode", "Balik", "Home", "Sirad-i", "Kanselahon", "Off", "On", "Mga Setting ha Pagbasa", "Layout", "Kadako han teksto", "Madakmol nga letra", "Tema", "Mode", "Masirom", "Malamrag", "Ilisi an Bersyon", "Bersyon 1", "Bersyon 2", "Pili hin Basahon", "Pili hin Kapitulo", "Mga Kapitulo", "Yana nga basahon", "Pag-download hin Biblia", "Salain", "Yinaknan han App", "Tunog han Pahina", "Update", "Waray pa", "Waray pa online update yana.", "Mga naka-install nga bersyon", "Naglabay", "Sunod", "Mga Bersyon"},
-	// Bahasa Indonesia
-	{"Vita Pembaca Alkitab", "Cari di Alkitab...", "AYAT HARI INI", "KARTU CEPAT", "Panduan Baca", "Penanda", "Catatan", "Sorotan", "tersimpan", "AKSI", "Lanjutkan Membaca", "Jelajahi Kitab", "Mode Banding", "Impor", "Pengaturan", "Keluar", "Buka", "Baca", "Cari", "Mode Gelap", "Mode Terang", "Kembali", "Beranda", "Tutup", "Batal", "Mati", "Aktif", "Pengaturan Baca", "Tata letak", "Ukuran teks", "Teks tebal", "Tema", "Mode", "Gelap", "Terang", "Ganti Versi", "Versi 1", "Versi 2", "Pilih Kitab", "Pilih Pasal", "Pasal", "Kitab saat ini", "Unduh Alkitab", "Filter", "Bahasa Aplikasi", "Suara Halaman", "Perbarui", "Belum tersedia", "Pembaruan online belum tersedia.", "Versi terpasang", "Sblm", "Lanjut", "Versi"},
-	// Bahasa Melayu
-	{"Vita Pembaca Alkitab", "Cari dalam Alkitab...", "AYAT HARI INI", "KAD PANTAS", "Panduan Bacaan", "Penanda Buku", "Nota", "Sorotan", "disimpan", "TINDAKAN", "Sambung Membaca", "Semak Kitab", "Mod Banding", "Import", "Tetapan", "Keluar", "Buka", "Baca", "Cari", "Mod Gelap", "Mod Cerah", "Kembali", "Utama", "Tutup", "Batal", "Mati", "Hidup", "Tetapan Bacaan", "Susun atur", "Saiz teks", "Teks tebal", "Tema", "Mod", "Gelap", "Cerah", "Tukar Versi", "Versi 1", "Versi 2", "Pilih Kitab", "Pilih Bab", "Bab", "Kitab semasa", "Muat Turun Alkitab", "Tapis", "Bahasa Aplikasi", "Bunyi Halaman", "Kemas Kini", "Belum tersedia", "Kemas kini dalam talian belum tersedia.", "Versi dipasang", "Sblm", "Seterus", "Versi"},
-	// Tiếng Việt
-	{"Vita Đọc Kinh Thánh", "Tìm trong Kinh Thánh...", "CÂU GỐC HÔM NAY", "THẺ NHANH", "Hướng Dẫn Đọc", "Đánh Dấu", "Ghi Chú", "Tô Sáng", "đã lưu", "THAO TÁC", "Đọc Tiếp", "Duyệt Sách", "Chế Độ So Sánh", "Nhập", "Cài Đặt", "Thoát", "Mở", "Đọc", "Tìm", "Chế Độ Tối", "Chế Độ Sáng", "Quay Lại", "Trang Chủ", "Đóng", "Hủy", "Tắt", "Bật", "Cài Đặt Đọc", "Bố cục", "Cỡ chữ", "Chữ đậm", "Chủ đề", "Chế độ", "Tối", "Sáng", "Đổi Bản Dịch", "Bản 1", "Bản 2", "Chọn Sách", "Chọn Chương", "Các chương", "Sách hiện tại", "Tải Kinh Thánh", "Lọc", "Ngôn Ngữ Ứng Dụng", "Âm Lật Trang", "Cập Nhật", "Chưa khả dụng", "Cập nhật trực tuyến chưa khả dụng.", "Bản đã cài đặt", "Trước", "Sau", "Bản Dịch"},
-	// Kiswahili
-	{"Vita Msomaji Biblia", "Tafuta katika Biblia...", "AYA YA LEO", "KADI ZA HARAKA", "Mwongozo wa Kusoma", "Alamisho", "Maelezo", "Vivutio", "zimehifadhiwa", "VITENDO", "Endelea Kusoma", "Vinjari Vitabu", "Linganisha", "Ingiza", "Mipangilio", "Toka", "Fungua", "Soma", "Tafuta", "Hali ya Giza", "Hali ya Mwanga", "Rudi", "Nyumbani", "Funga", "Ghairi", "Zima", "Washa", "Mipangilio ya Kusoma", "Mpangilio", "Ukubwa wa maandishi", "Maandishi mazito", "Mandhari", "Hali", "Giza", "Mwanga", "Badilisha Toleo", "Toleo 1", "Toleo 2", "Chagua Kitabu", "Chagua Sura", "Sura", "Kitabu cha sasa", "Pakua Biblia", "Chuja", "Lugha ya Programu", "Sauti ya Ukurasa", "Sasisha", "Haipatikani bado", "Masasisho bado hayapatikani.", "Matoleo yaliyopakuliwa", "Iliyopita", "Inayofuata", "Matoleo"},
-	// Afrikaans
-	{"Vita Bybelleser", "Soek in die Bybel...", "VERS VAN DIE DAG", "VINNIGE KAARTE", "Leesgids", "Boekmerke", "Notas", "Hoogtepunte", "gestoor", "AKSIES", "Lees Verder", "Blaai deur Boeke", "Vergelykmodus", "Voer in", "Instellings", "Verlaat", "Open", "Lees", "Soek", "Donker Modus", "Lig Modus", "Terug", "Tuis", "Sluit", "Kanselleer", "Af", "Aan", "Leesinstellings", "Uitleg", "Teksgrootte", "Vetdruk", "Tema", "Modus", "Donker", "Lig", "Wissel Weergawe", "Weergawe 1", "Weergawe 2", "Kies Boek", "Kies Hoofstuk", "Hoofstukke", "Huidige boek", "Laai Bybels af", "Filtreer", "App-taal", "Bladsyklank", "Dateer op", "Nog nie beskikbaar", "Aanlyn opdaterings is nog nie beskikbaar nie.", "Geïnstalleerde weergawes", "Vorige", "Volgende", "Weergawes"},
-	// Yoruba
-	{"Vita Oluka Bibeli", "Wa ninu Bibeli...", "ESE TI ONI", "AWON KAADI", "Itọsọna Kika", "Ami-iwe", "Akosile", "Ifami-si", "ti fipamo", "AWON ISE", "Tesiwaju Kika", "Wo Awon Iwe", "Ifiwewe", "Import", "Eto", "Jade", "Si", "Ka", "Wa", "Ipo Dudu", "Ipo Imole", "Pada", "Ile", "Ti", "Fagile", "Pa", "Tan", "Eto Kika", "Ifilele", "Iwon oro", "Oro nipon", "Akori", "Ipo", "Dudu", "Imole", "Yi Eda Pada", "Eda 1", "Eda 2", "Yan Iwe", "Yan Ori", "Awon Ori", "Iwe yii", "Gba Bibeli", "Se Ase", "Ede App", "Ohun Oju-iwe", "Imudojuiwon", "Ko tii si", "Imudojuiwon ori ayelujara ko tii si.", "Awon eda ti o wa", "Teleri", "Tokan", "Awon Eda"},
-	// Igbo
-	{"Vita Ogu Baibul", "Choo na Baibul...", "AMAOKWU TAA", "KAADI NGWA", "Ntuziaka Ọgụgụ", "Ihe Nribama", "Ndetu", "Ihe Ngosi", "echekwa", "OMUME", "Gaa n'ihu", "Choo Akwukwo", "Ntule", "Import", "Ntoala", "Puo", "Mepee", "Guo", "Choo", "Onodu Ojii", "Onodu Ihe", "Azu", "Ulo", "Mechie", "Kagbuo", "Gbanyuo", "Gbanye", "Ntoala Ogugu", "Nhazi", "Ogo ederede", "Ederede siri ike", "Isiokwu", "Onodu", "Ojii", "Ihe", "Gbanwee Ntughari", "Ntughari 1", "Ntughari 2", "Horo Akwukwo", "Horo Isi", "Isi", "Akwukwo ugbu a", "Budata Baibul", "Yoo", "Asusu App", "Uda Ibe", "Mmelite", "O dighi ugbu a", "Mmelite n'intanet adighi ugbu a.", "Ntughari di", "Gara aga", "Ozo", "Ntughari"},
-	// isiZulu
-	{"Vita Umfundi weBhayibheli", "Sesha eBhayibhelini...", "IVESI LANAMUHLA", "AMAKHADI ASHESHAYO", "Umhlahlandlela", "Izimpawu", "Amanothi", "Okugqanyisiwe", "kulondoloziwe", "IZENZO", "Qhubeka Ufunda", "Phequlula Izincwadi", "Ukuqhathanisa", "Import", "Izilungiselelo", "Phuma", "Vula", "Funda", "Sesha", "Imodi Emnyama", "Imodi Ekhanyayo", "Emuva", "Ekhaya", "Vala", "Khansela", "Valiwe", "Vuliwe", "Izilungiselelo Zokufunda", "Isakhiwo", "Usayizi wombhalo", "Umbhalo ogqamile", "Itimu", "Imodi", "Emnyama", "Ekhanyayo", "Shintsha Inguqulo", "Inguqulo 1", "Inguqulo 2", "Khetha Incwadi", "Khetha Isahluko", "Izahluko", "Incwadi yamanje", "Landa AmaBhayibheli", "Hlunga", "Ulimi Lohlelo", "Umsindo Wekhasi", "Buyekeza", "Akukatholakali", "Izibuyekezo azikatholakali okwamanje.", "Izinguqulo ezifakiwe", "Okwedlule", "Okulandelayo", "Izinguqulo"},
-	// Shona
-	{"Vita Muverengi weBhaibheri", "Tsvaga muBhaibheri...", "VHESI RANHASI", "MAKADHI", "Gwaro reKuverenga", "Zviratidzo", "Zvinyorwa", "Zvakaratidzwa", "zvakachengetwa", "ZVIITO", "Ramba Uchiverenga", "Ongorora Mabhuku", "Kuenzanisa", "Import", "Zvirongwa", "Buda", "Vhura", "Verenga", "Tsvaga", "Rima", "Chiedza", "Dzoka", "Kumba", "Vhara", "Kanzura", "Kudzima", "Kubatidza", "Zvirongwa zveKuverenga", "Marongero", "Saizi yemavara", "Mavara makobvu", "Ruvara", "Nzira", "Rima", "Chiedza", "Chinja Shanduro", "Shanduro 1", "Shanduro 2", "Sarudza Bhuku", "Sarudza Chitsauko", "Zvitsauko", "Bhuku rino", "Dhaunirodha Bhaibheri", "Sefa", "Mutauro weApp", "Ruzha rwePeji", "Vandudza", "Hazvisati zvavapo", "Kuvandudza hakusati kwavapo.", "Shanduro dziripo", "Yapfuura", "Inotevera", "Shanduro"},
-	// Chichewa
-	{"Vita Powerenga Baibulo", "Fufuzani m'Baibulo...", "VESI LA LERO", "MAKADI", "Kalozera", "Zizindikiro", "Zolemba", "Zowunikira", "zosungidwa", "ZICHITIKA", "Pitirizani Kuwerenga", "Sankhani Mabuku", "Kuyerekeza", "Import", "Zokonda", "Tulukani", "Tsegulani", "Werengani", "Fufuzani", "Mdima", "Kuwala", "Bwererani", "Kunyumba", "Tsekani", "Letsani", "Zimitsa", "Yatsa", "Zokonda Powerenga", "Masanjidwe", "Kukula kwa mawu", "Mawu okhuthala", "Mtundu", "Njira", "Mdima", "Kuwala", "Sinthani Baibulo", "Baibulo 1", "Baibulo 2", "Sankhani Buku", "Sankhani Mutu", "Mitu", "Buku lino", "Tsitsani Mabaibulo", "Sefa", "Chilankhulo", "Mawu a Tsamba", "Sinthani", "Sichinapezeke", "Zosintha sizinapezeke pano.", "Mabaibulo omwe alipo", "Yam'mbuyo", "Yotsatira", "Mabaibulo"},
-	// Malagasy
-	{"Vita Mpamaky Baiboly", "Karohy ao amin'ny Baiboly...", "ANDININY ANIO", "KARATRA HAINGANA", "Torolalana", "Marika", "Naoty", "Fanasongadinana", "voatahiry", "HETSIKA", "Tohizo ny Famakiana", "Hijery Boky", "Fampitahana", "Import", "Fikirakirana", "Hivoaka", "Sokafy", "Vakio", "Karohy", "Maizina", "Mazava", "Hiverina", "Fandraisana", "Hidio", "Ajanony", "Maty", "Velona", "Fikirakirana Famakiana", "Endrika", "Haben'ny soratra", "Soratra matevina", "Loko", "Fomba", "Maizina", "Mazava", "Hanova Dikan-teny", "Dikan-teny 1", "Dikan-teny 2", "Hifidy Boky", "Hifidy Toko", "Toko", "Boky ankehitriny", "Haka Baiboly", "Sivana", "Fitenin'ny App", "Feon'ny Pejy", "Fanavaozana", "Tsy mbola misy", "Tsy mbola misy ny fanavaozana.", "Dikan-teny misy", "Teo aloha", "Manaraka", "Dikan-teny"},
-	// Kreyòl Ayisyen
-	{"Vita Lektè Bib", "Chèche nan Bib la...", "VÈSÈ JOU A", "KAT RAPID", "Gid Lekti", "Makè", "Nòt", "Souliye", "sove", "AKSYON", "Kontinye Li", "Chwazi Liv", "Konpare", "Import", "Paramèt", "Sòti", "Louvri", "Li", "Chèche", "Mòd Nwa", "Mòd Klè", "Retounen", "Akèy", "Fèmen", "Anile", "Fèmen", "Louvri", "Paramèt Lekti", "Dispozisyon", "Gwosè tèks", "Tèks gra", "Tèm", "Mòd", "Nwa", "Klè", "Chanje Vèsyon", "Vèsyon 1", "Vèsyon 2", "Chwazi Liv", "Chwazi Chapit", "Chapit yo", "Liv aktyèl", "Telechaje Bib", "Filtre", "Lang Aplikasyon", "Son Paj", "Mizajou", "Poko disponib", "Mizajou sou entènèt poko disponib.", "Vèsyon enstale", "Anvan", "Apre", "Vèsyon yo"}
+
+	{"Vita Bible Reader", "Search the Bible...", "VERSE OF THE DAY", "QUICK CARDS", "Reading Guide", "Bookmarks", "Notes", "Highlights", "saved", "Continue Reading", "Browse Books", "Parallel Mode", "Import", "Settings", "Exit", "Open", "Read", "Search", "Dark Mode", "Light Mode", "Back", "Home", "Close", "Cancel", "Off", "On", "Reader Settings", "Layout", "Text size", "Bold text", "Material theme", "Switch Version", "Version 1", "Version 2", "App Language", "Update", "Not available yet", "Online updates are not available yet.", "Installed versions", "Prev", "Next", "Versions"},
+
+	{"Vita Lector Bíblico", "Buscar en la Biblia...", "VERSÍCULO DEL DÍA", "TARJETAS RÁPIDAS", "Guía de Lectura", "Marcadores", "Notas", "Resaltados", "guardados", "Seguir Leyendo", "Explorar Libros", "Modo Comparar", "Importar", "Ajustes", "Salir", "Abrir", "Leer", "Buscar", "Modo Oscuro", "Modo Claro", "Atrás", "Inicio", "Cerrar", "Cancelar", "No", "Sí", "Ajustes de Lectura", "Diseño", "Tamaño de texto", "Negrita", "Tema", "Cambiar Versión", "Versión 1", "Versión 2", "Idioma de la App", "Actualizar", "No disponible aún", "Las actualizaciones aún no están disponibles.", "Versiones instaladas", "Ant", "Sig", "Versiones"},
+
+	{"Vita Leitor Bíblico", "Pesquisar na Bíblia...", "VERSÍCULO DO DIA", "CARTÕES RÁPIDOS", "Guia de Leitura", "Favoritos", "Notas", "Destaques", "salvos", "Continuar Lendo", "Explorar Livros", "Modo Comparar", "Importar", "Configurações", "Sair", "Abrir", "Ler", "Pesquisar", "Modo Escuro", "Modo Claro", "Voltar", "Início", "Fechar", "Cancelar", "Não", "Sim", "Config. de Leitura", "Layout", "Tamanho do texto", "Negrito", "Tema", "Trocar Versão", "Versão 1", "Versão 2", "Idioma do App", "Atualizar", "Ainda indisponível", "Atualizações ainda não estão disponíveis.", "Versões instaladas", "Ant", "Próx", "Versões"},
+
+	{"Vita Lecteur Biblique", "Chercher dans la Bible...", "VERSET DU JOUR", "CARTES RAPIDES", "Guide de Lecture", "Signets", "Notes", "Surlignages", "enregistrés", "Continuer", "Parcourir les Livres", "Mode Comparer", "Importer", "Paramètres", "Quitter", "Ouvrir", "Lire", "Chercher", "Mode Sombre", "Mode Clair", "Retour", "Accueil", "Fermer", "Annuler", "Non", "Oui", "Paramètres de Lecture", "Disposition", "Taille du texte", "Gras", "Thème", "Changer de Version", "Version 1", "Version 2", "Langue de l'App", "Mise à jour", "Pas encore disponible", "Les mises à jour ne sont pas encore disponibles.", "Versions installées", "Préc", "Suiv", "Versions"},
+
+	{"Vita Bibelleser", "Bibel durchsuchen...", "VERS DES TAGES", "SCHNELLKARTEN", "Leseführer", "Lesezeichen", "Notizen", "Markierungen", "gespeichert", "Weiterlesen", "Bücher durchsuchen", "Vergleichsmodus", "Importieren", "Einstellungen", "Beenden", "Öffnen", "Lesen", "Suchen", "Dunkelmodus", "Hellmodus", "Zurück", "Start", "Schließen", "Abbrechen", "Aus", "Ein", "Leseeinstellungen", "Layout", "Textgröße", "Fettgedruckt", "Design", "Version wechseln", "Version 1", "Version 2", "App-Sprache", "Aktualisieren", "Noch nicht verfügbar", "Online-Updates sind noch nicht verfügbar.", "Installierte Versionen", "Zurück", "Weiter", "Versionen"},
+
+	{"Vita Lettore Biblico", "Cerca nella Bibbia...", "VERSETTO DEL GIORNO", "SCHEDE RAPIDE", "Guida alla Lettura", "Segnalibri", "Note", "Evidenziazioni", "salvati", "Continua Lettura", "Sfoglia Libri", "Modalità Confronto", "Importa", "Impostazioni", "Esci", "Apri", "Leggi", "Cerca", "Modalità Scura", "Modalità Chiara", "Indietro", "Home", "Chiudi", "Annulla", "No", "Sì", "Impostazioni Lettura", "Layout", "Dimensione testo", "Grassetto", "Tema", "Cambia Versione", "Versione 1", "Versione 2", "Lingua dell'App", "Aggiorna", "Non disponibile", "Gli aggiornamenti non sono ancora disponibili.", "Versioni installate", "Prec", "Succ", "Versioni"},
+
+	{"Vita Czytnik Biblii", "Szukaj w Biblii...", "WERSET DNIA", "SZYBKIE KARTY", "Przewodnik Czytania", "Zakładki", "Notatki", "Zaznaczenia", "zapisane", "Czytaj Dalej", "Przeglądaj Księgi", "Tryb Porównania", "Importuj", "Ustawienia", "Wyjdź", "Otwórz", "Czytaj", "Szukaj", "Tryb Ciemny", "Tryb Jasny", "Wstecz", "Start", "Zamknij", "Anuluj", "Wył", "Wł", "Ustawienia Czytania", "Układ", "Rozmiar tekstu", "Pogrubienie", "Motyw", "Zmień Przekład", "Wersja 1", "Wersja 2", "Język Aplikacji", "Aktualizuj", "Jeszcze niedostępne", "Aktualizacje online nie są jeszcze dostępne.", "Zainstalowane wersje", "Poprz", "Nast", "Przekłady"},
+
+	{"Vita Bijbellezer", "Zoek in de Bijbel...", "VERS VAN DE DAG", "SNELKAARTEN", "Leesgids", "Bladwijzers", "Notities", "Markeringen", "opgeslagen", "Verder Lezen", "Boeken Bladeren", "Vergelijkmodus", "Importeren", "Instellingen", "Afsluiten", "Openen", "Lezen", "Zoeken", "Donkere Modus", "Lichte Modus", "Terug", "Home", "Sluiten", "Annuleren", "Uit", "Aan", "Leesinstellingen", "Indeling", "Tekstgrootte", "Vetgedrukt", "Thema", "Versie Wisselen", "Versie 1", "Versie 2", "App-taal", "Bijwerken", "Nog niet beschikbaar", "Online updates zijn nog niet beschikbaar.", "Geïnstalleerde versies", "Vorige", "Volgende", "Versies"},
+
+	{"Vita Cititor Biblic", "Caută în Biblie...", "VERSETUL ZILEI", "CARDURI RAPIDE", "Ghid de Citire", "Semne de carte", "Note", "Evidențieri", "salvate", "Continuă Citirea", "Răsfoiește Cărți", "Mod Comparare", "Importă", "Setări", "Ieșire", "Deschide", "Citește", "Caută", "Mod Întunecat", "Mod Luminos", "Înapoi", "Acasă", "Închide", "Anulează", "Oprit", "Pornit", "Setări Citire", "Aspect", "Mărime text", "Text aldin", "Temă", "Schimbă Versiunea", "Versiunea 1", "Versiunea 2", "Limba Aplicației", "Actualizare", "Indisponibil încă", "Actualizările online nu sunt disponibile încă.", "Versiuni instalate", "Ant", "Urm", "Versiuni"},
+
+	{"Vita Bibliaolvasó", "Keresés a Bibliában...", "NAPI IGEVERS", "GYORSKÁRTYÁK", "Olvasási Útmutató", "Könyvjelzők", "Jegyzetek", "Kiemelések", "mentve", "Olvasás Folytatása", "Könyvek Böngészése", "Összehasonlítás", "Importálás", "Beállítások", "Kilépés", "Megnyitás", "Olvasás", "Keresés", "Sötét Mód", "Világos Mód", "Vissza", "Kezdőlap", "Bezárás", "Mégse", "Ki", "Be", "Olvasási Beállítások", "Elrendezés", "Betűméret", "Félkövér", "Téma", "Fordítás Váltása", "1. Fordítás", "2. Fordítás", "App Nyelve", "Frissítés", "Még nem elérhető", "Az online frissítések még nem elérhetők.", "Telepített fordítások", "Előző", "Köv", "Fordítások"},
+
+	{"Vita Čtečka Bible", "Hledat v Bibli...", "VERŠ DNE", "RYCHLÉ KARTY", "Průvodce Čtením", "Záložky", "Poznámky", "Zvýraznění", "uloženo", "Pokračovat ve čtení", "Procházet Knihy", "Porovnání", "Importovat", "Nastavení", "Ukončit", "Otevřít", "Číst", "Hledat", "Tmavý Režim", "Světlý Režim", "Zpět", "Domů", "Zavřít", "Zrušit", "Vyp", "Zap", "Nastavení Čtení", "Rozložení", "Velikost textu", "Tučné písmo", "Motiv", "Přepnout Překlad", "Verze 1", "Verze 2", "Jazyk Aplikace", "Aktualizace", "Zatím nedostupné", "Online aktualizace zatím nejsou dostupné.", "Nainstalované verze", "Předch", "Další", "Překlady"},
+
+	{"Vita Čítačka Biblie", "Hľadať v Biblii...", "VERŠ DŇA", "RÝCHLE KARTY", "Sprievodca Čítaním", "Záložky", "Poznámky", "Zvýraznenia", "uložené", "Pokračovať v čítaní", "Prehliadať Knihy", "Porovnanie", "Importovať", "Nastavenia", "Ukončiť", "Otvoriť", "Čítať", "Hľadať", "Tmavý Režim", "Svetlý Režim", "Späť", "Domov", "Zavrieť", "Zrušiť", "Vyp", "Zap", "Nastavenia Čítania", "Rozloženie", "Veľkosť textu", "Tučné písmo", "Motív", "Prepnúť Preklad", "Verzia 1", "Verzia 2", "Jazyk Aplikácie", "Aktualizovať", "Zatiaľ nedostupné", "Online aktualizácie zatiaľ nie sú dostupné.", "Nainštalované verzie", "Predch", "Ďalšia", "Preklady"},
+
+	{"Vita Čitač Biblije", "Pretraži Bibliju...", "STIH DANA", "BRZE KARTICE", "Vodič za Čitanje", "Oznake", "Bilješke", "Isticanja", "spremljeno", "Nastavi Čitati", "Pregledaj Knjige", "Usporedba", "Uvezi", "Postavke", "Izlaz", "Otvori", "Čitaj", "Traži", "Tamni Način", "Svijetli Način", "Natrag", "Početna", "Zatvori", "Odustani", "Isklj", "Uklj", "Postavke Čitanja", "Raspored", "Veličina teksta", "Podebljano", "Tema", "Promijeni Prijevod", "Verzija 1", "Verzija 2", "Jezik Aplikacije", "Ažuriraj", "Još nije dostupno", "Online ažuriranja još nisu dostupna.", "Instalirane verzije", "Preth", "Sljed", "Prijevodi"},
+
+	{"Vita Čitač Biblije", "Pretraži Bibliju...", "STIH DANA", "BRZE KARTICE", "Vodič za Čitanje", "Obeleživači", "Beleške", "Isticanja", "sačuvano", "Nastavi Čitanje", "Pregledaj Knjige", "Poređenje", "Uvezi", "Podešavanja", "Izlaz", "Otvori", "Čitaj", "Traži", "Tamni Režim", "Svetli Režim", "Nazad", "Početna", "Zatvori", "Otkaži", "Isklj", "Uklj", "Podešavanja Čitanja", "Raspored", "Veličina teksta", "Podebljano", "Tema", "Promeni Prevod", "Verzija 1", "Verzija 2", "Jezik Aplikacije", "Ažuriraj", "Još nije dostupno", "Online ažuriranja još nisu dostupna.", "Instalirane verzije", "Preth", "Sled", "Prevodi"},
+
+	{"Vita Bralnik Biblije", "Išči v Bibliji...", "VERZ DNEVA", "HITRE KARTICE", "Vodnik za Branje", "Zaznamki", "Opombe", "Oznake", "shranjeno", "Nadaljuj Branje", "Brskaj Knjige", "Primerjava", "Uvozi", "Nastavitve", "Izhod", "Odpri", "Beri", "Išči", "Temni Način", "Svetli Način", "Nazaj", "Domov", "Zapri", "Prekliči", "Izkl", "Vkl", "Nastavitve Branja", "Postavitev", "Velikost besedila", "Krepko", "Tema", "Zamenjaj Prevod", "Različica 1", "Različica 2", "Jezik Aplikacije", "Posodobi", "Še ni na voljo", "Spletne posodobitve še niso na voljo.", "Nameščene različice", "Prej", "Nasl", "Prevodi"},
+
+	{"Vita Bibelläsare", "Sök i Bibeln...", "DAGENS VERS", "SNABBKORT", "Läsguide", "Bokmärken", "Anteckningar", "Markeringar", "sparade", "Fortsätt Läsa", "Bläddra Böcker", "Jämförläge", "Importera", "Inställningar", "Avsluta", "Öppna", "Läs", "Sök", "Mörkt Läge", "Ljust Läge", "Tillbaka", "Hem", "Stäng", "Avbryt", "Av", "På", "Läsinställningar", "Layout", "Textstorlek", "Fet stil", "Tema", "Byt Översättning", "Version 1", "Version 2", "App-språk", "Uppdatera", "Inte tillgängligt än", "Onlineuppdateringar är inte tillgängliga än.", "Installerade versioner", "Föreg", "Nästa", "Versioner"},
+
+	{"Vita Bibelleser", "Søk i Bibelen...", "DAGENS VERS", "HURTIGKORT", "Leseguide", "Bokmerker", "Notater", "Uthevinger", "lagret", "Fortsett å Lese", "Bla i Bøker", "Sammenlign", "Importer", "Innstillinger", "Avslutt", "Åpne", "Les", "Søk", "Mørk Modus", "Lys Modus", "Tilbake", "Hjem", "Lukk", "Avbryt", "Av", "På", "Leseinnstillinger", "Oppsett", "Tekststørrelse", "Fet tekst", "Tema", "Bytt Versjon", "Versjon 1", "Versjon 2", "App-språk", "Oppdater", "Ikke tilgjengelig ennå", "Nettoppdateringer er ikke tilgjengelige ennå.", "Installerte versjoner", "Forr", "Neste", "Versjoner"},
+
+	{"Vita Bibellæser", "Søg i Bibelen...", "DAGENS VERS", "HURTIGKORT", "Læseguide", "Bogmærker", "Noter", "Fremhævninger", "gemt", "Fortsæt Læsning", "Gennemse Bøger", "Sammenlign", "Import", "Indstillinger", "Afslut", "Åbn", "Læs", "Søg", "Mørk Tilstand", "Lys Tilstand", "Tilbage", "Hjem", "Luk", "Annuller", "Fra", "Til", "Læseindstillinger", "Layout", "Tekststørrelse", "Fed skrift", "Tema", "Skift Version", "Version 1", "Version 2", "App-sprog", "Opdater", "Ikke tilgængelig endnu", "Onlineopdateringer er ikke tilgængelige endnu.", "Installerede versioner", "Forr", "Næste", "Versioner"},
+
+	{"Vita Raamattulukija", "Etsi Raamatusta...", "PÄIVÄN JAE", "PIKAKORTIT", "Lukuopas", "Kirjanmerkit", "Muistiinpanot", "Korostukset", "tallennettu", "Jatka Lukemista", "Selaa Kirjoja", "Vertailutila", "Tuo", "Asetukset", "Poistu", "Avaa", "Lue", "Hae", "Tumma Tila", "Vaalea Tila", "Takaisin", "Koti", "Sulje", "Peruuta", "Pois", "Päällä", "Lukuasetukset", "Asettelu", "Tekstin koko", "Lihavoitu", "Teema", "Vaihda Käännös", "Versio 1", "Versio 2", "Sovelluksen Kieli", "Päivitä", "Ei vielä saatavilla", "Verkkopäivitykset eivät ole vielä saatavilla.", "Asennetut käännökset", "Edell", "Seur", "Käännökset"},
+
+	{"Vita Bībeles Lasītājs", "Meklēt Bībelē...", "DIENAS PANTS", "ĀTRĀS KARTES", "Lasīšanas Ceļvedis", "Grāmatzīmes", "Piezīmes", "Izcēlumi", "saglabāti", "Turpināt Lasīt", "Pārlūkot Grāmatas", "Salīdzināšana", "Importēt", "Iestatījumi", "Iziet", "Atvērt", "Lasīt", "Meklēt", "Tumšais Režīms", "Gaišais Režīms", "Atpakaļ", "Sākums", "Aizvērt", "Atcelt", "Izsl", "Iesl", "Lasīšanas Iestatījumi", "Izkārtojums", "Teksta izmērs", "Treknraksts", "Tēma", "Mainīt Tulkojumu", "Versija 1", "Versija 2", "Lietotnes Valoda", "Atjaunināt", "Vēl nav pieejams", "Tiešsaistes atjauninājumi vēl nav pieejami.", "Instalētās versijas", "Iepr", "Nāk", "Versijas"},
+
+	{"Vita Biblijos Skaityklė", "Ieškoti Biblijoje...", "DIENOS EILUTĖ", "GREITOS KORTELĖS", "Skaitymo Vadovas", "Žymės", "Pastabos", "Paryškinimai", "išsaugota", "Tęsti Skaitymą", "Naršyti Knygas", "Palyginimas", "Importuoti", "Nustatymai", "Išeiti", "Atidaryti", "Skaityti", "Ieškoti", "Tamsus Režimas", "Šviesus Režimas", "Atgal", "Pradžia", "Uždaryti", "Atšaukti", "Išj", "Įj", "Skaitymo Nustatymai", "Išdėstymas", "Teksto dydis", "Paryškintas", "Tema", "Keisti Vertimą", "Versija 1", "Versija 2", "Programos Kalba", "Atnaujinti", "Dar nepasiekiama", "Internetiniai atnaujinimai dar nepasiekiami.", "Įdiegtos versijos", "Ankst", "Kitas", "Versijos"},
+
+	{"Vita Piiblilugeja", "Otsi Piiblist...", "PÄEVA SALM", "KIIRKAARDID", "Lugemisjuhend", "Järjehoidjad", "Märkmed", "Esiletõstmised", "salvestatud", "Jätka Lugemist", "Sirvi Raamatuid", "Võrdlusrežiim", "Impordi", "Seaded", "Välju", "Ava", "Loe", "Otsi", "Tume Režiim", "Hele Režiim", "Tagasi", "Avaleht", "Sulge", "Tühista", "Väljas", "Sees", "Lugemisseaded", "Paigutus", "Teksti suurus", "Paks kiri", "Teema", "Vaheta Tõlget", "Versioon 1", "Versioon 2", "Rakenduse Keel", "Uuenda", "Pole veel saadaval", "Veebiuuendused pole veel saadaval.", "Paigaldatud versioonid", "Eelm", "Järgm", "Versioonid"},
+
+	{"Vita Lector Bíblic", "Cerca a la Bíblia...", "VERSET DEL DIA", "TARGETES RÀPIDES", "Guia de Lectura", "Marcadors", "Notes", "Ressaltats", "desats", "Continua Llegint", "Explora Llibres", "Mode Comparar", "Importa", "Configuració", "Surt", "Obre", "Llegeix", "Cerca", "Mode Fosc", "Mode Clar", "Enrere", "Inici", "Tanca", "Cancel·la", "No", "Sí", "Ajustos de Lectura", "Disseny", "Mida del text", "Negreta", "Tema", "Canvia Versió", "Versió 1", "Versió 2", "Idioma de l'App", "Actualitza", "Encara no disponible", "Les actualitzacions encara no estan disponibles.", "Versions instal·lades", "Ant", "Seg", "Versions"},
+
+	{"Vita Библия", "Поиск по Библии...", "СТИХ ДНЯ", "БЫСТРЫЕ КАРТЫ", "Путеводитель", "Закладки", "Заметки", "Выделения", "сохранено", "Продолжить чтение", "Книги Библии", "Сравнение", "Импорт", "Настройки", "Выход", "Открыть", "Читать", "Поиск", "Тёмная тема", "Светлая тема", "Назад", "Главная", "Закрыть", "Отмена", "Выкл", "Вкл", "Настройки чтения", "Режим", "Размер шрифта", "Жирный шрифт", "Тема", "Сменить перевод", "Перевод 1", "Перевод 2", "Язык приложения", "Обновление", "Пока недоступно", "Онлайн-обновления пока недоступны.", "Установленные переводы", "Пред", "След", "Переводы"},
+
+	{"Vita Біблія", "Пошук у Біблії...", "ВІРШ ДНЯ", "ШВИДКІ КАРТКИ", "Путівник Читання", "Закладки", "Нотатки", "Виділення", "збережено", "Продовжити читання", "Книги Біблії", "Порівняння", "Імпорт", "Налаштування", "Вихід", "Відкрити", "Читати", "Пошук", "Темна тема", "Світла тема", "Назад", "Головна", "Закрити", "Скасувати", "Вимк", "Увімк", "Налаштування читання", "Макет", "Розмір тексту", "Жирний шрифт", "Тема", "Змінити переклад", "Переклад 1", "Переклад 2", "Мова додатку", "Оновлення", "Поки недоступно", "Онлайн-оновлення поки недоступні.", "Встановлені переклади", "Попер", "Наст", "Переклади"},
+
+	{"Vita Библия", "Търсене в Библията...", "СТИХ НА ДЕНЯ", "БЪРЗИ КАРТИ", "Наръчник за Четене", "Отметки", "Бележки", "Маркировки", "запазени", "Продължи четенето", "Книги", "Сравнение", "Импортирай", "Настройки", "Изход", "Отвори", "Чети", "Търси", "Тъмен режим", "Светъл режим", "Назад", "Начало", "Затвори", "Отказ", "Изкл", "Вкл", "Настройки за четене", "Оформление", "Размер на текст", "Удебелен", "Тема", "Смяна на превод", "Версия 1", "Версия 2", "Език на прилож.", "Актуализация", "Все още недостъпно", "Онлайн актуализациите все още не са достъпни.", "Инсталирани версии", "Предишна", "Следваща", "Преводи"},
+
+	{"Vita Kutsal Kitap", "Kutsal Kitap'ta ara...", "GÜNÜN AYETİ", "HIZLI KARTLAR", "Okuma Rehberi", "Yer İmleri", "Notlar", "Vurgular", "kayıtlı", "Okumaya Devam Et", "Kitaplara Göz At", "Karşılaştırma", "İçe Aktar", "Ayarlar", "Çıkış", "Aç", "Oku", "Ara", "Karanlık Mod", "Aydınlık Mod", "Geri", "Ana Sayfa", "Kapat", "İptal", "Kapalı", "Açık", "Okuma Ayarları", "Düzen", "Metin boyutu", "Kalın metin", "Tema", "Sürüm Değiştir", "Sürüm 1", "Sürüm 2", "Uygulama Dili", "Güncelle", "Henüz mevcut değil", "Çevrimiçi güncellemeler henüz mevcut değil.", "Yüklü sürümler", "Önceki", "Sonraki", "Sürümler"},
+
+	{"Vita Bible Reader", "Maghanap sa Bibliya...", "TALATA NG ARAW", "MABILISANG KARD", "Gabay sa Pagbasa", "Mga Bookmark", "Mga Tala", "Mga Highlight", "naka-save", "Magpatuloy sa Pagbasa", "Mga Aklat", "Paghahambing", "Mag-import", "Mga Setting", "Lumabas", "Buksan", "Basahin", "Hanapin", "Dark Mode", "Light Mode", "Bumalik", "Home", "Isara", "Kanselahin", "Off", "On", "Mga Setting sa Pagbasa", "Layout", "Laki ng teksto", "Makapal na letra", "Tema", "Palitan ang Bersyon", "Bersyon 1", "Bersyon 2", "Wika ng App", "Update", "Hindi pa magagamit", "Hindi pa magagamit ang update sa ngayon.", "Mga naka-install na bersyon", "Nakaraan", "Susunod", "Mga Bersyon"},
+
+	{"Vita Bible Reader", "Pangita sa Bibliya...", "BERSIKULO KARON", "DALI NGA KARD", "Giya sa Pagbasa", "Mga Bookmark", "Mga Nota", "Mga Highlight", "na-save", "Padayon sa Pagbasa", "Mga Basahon", "Pagtandi", "Pag-import", "Mga Setting", "Gawas", "Ablihi", "Basaha", "Pangita", "Dark Mode", "Light Mode", "Balik", "Home", "Sirad-i", "Kanselahon", "Off", "On", "Mga Setting sa Pagbasa", "Layout", "Gidak-on sa teksto", "Baga nga letra", "Tema", "Ilisi ang Bersyon", "Bersyon 1", "Bersyon 2", "Pinulongan sa App", "Update", "Wala pa magamit", "Wala pa magamit ang update karon.", "Mga na-install nga bersyon", "Miagi", "Sunod", "Mga Bersyon"},
+
+	{"Vita Bible Reader", "Mangita sa Biblia...", "BERSIKULO SUBONG", "MADASIG NGA KARD", "Giya sa Pagbasa", "Mga Bookmark", "Mga Tala", "Mga Highlight", "na-save", "Padayon sa Pagbasa", "Mga Libro", "Pagpaanggid", "Mag-import", "Mga Setting", "Gwa", "Buksan", "Basahon", "Mangita", "Dark Mode", "Light Mode", "Balik", "Home", "Sirad-i", "Kanselahon", "Off", "On", "Mga Setting sa Pagbasa", "Layout", "Kadakuon sang teksto", "Madamol nga letra", "Tema", "Ilisan ang Bersyon", "Bersyon 1", "Bersyon 2", "Linggwahe sang App", "Update", "Wala pa magamit", "Wala pa magamit ang update subong.", "Mga naka-install nga bersyon", "Nagligad", "Masunod", "Mga Bersyon"},
+
+	{"Vita Bible Reader", "Agsapul iti Biblia...", "BERSIKULO ITA", "NAPARDAS A KARD", "Giya ti Panagbasa", "Dagiti Bookmark", "Dagiti Nota", "Dagiti Highlight", "naidulin", "Ituloy nga Agbasa", "Dagiti Libro", "Panagidasig", "Ag-import", "Dagiti Setting", "Rummuar", "Lukatan", "Basaen", "Agsapul", "Dark Mode", "Light Mode", "Agsubli", "Home", "Irikep", "Kanselaren", "Off", "On", "Setting ti Panagbasa", "Layout", "Kadakkel ti teksto", "Napuskul a letra", "Tema", "Sukatan ti Bersion", "Bersion 1", "Bersion 2", "Pagsasao ti App", "Update", "Awan pay", "Awan pay ti online update ita.", "Dagiti naka-install a bersion", "Napalabas", "Sumaruno", "Dagiti Bersion"},
+
+	{"Vita Bible Reader", "Pamiling ha Biblia...", "BERSIKULO YANA", "MADAGMIT NGA KARD", "Giya ha Pagbasa", "Mga Bookmark", "Mga Tala", "Mga Highlight", "nahipatik", "Padayon ha Pagbasa", "Mga Basahon", "Pagtanding", "Pag-import", "Mga Setting", "Gawas", "Abrihi", "Basaha", "Pamiling", "Dark Mode", "Light Mode", "Balik", "Home", "Sirad-i", "Kanselahon", "Off", "On", "Mga Setting ha Pagbasa", "Layout", "Kadako han teksto", "Madakmol nga letra", "Tema", "Ilisi an Bersyon", "Bersyon 1", "Bersyon 2", "Yinaknan han App", "Update", "Waray pa", "Waray pa online update yana.", "Mga naka-install nga bersyon", "Naglabay", "Sunod", "Mga Bersyon"},
+
+	{"Vita Pembaca Alkitab", "Cari di Alkitab...", "AYAT HARI INI", "KARTU CEPAT", "Panduan Baca", "Penanda", "Catatan", "Sorotan", "tersimpan", "Lanjutkan Membaca", "Jelajahi Kitab", "Mode Banding", "Impor", "Pengaturan", "Keluar", "Buka", "Baca", "Cari", "Mode Gelap", "Mode Terang", "Kembali", "Beranda", "Tutup", "Batal", "Mati", "Aktif", "Pengaturan Baca", "Tata letak", "Ukuran teks", "Teks tebal", "Tema", "Ganti Versi", "Versi 1", "Versi 2", "Bahasa Aplikasi", "Perbarui", "Belum tersedia", "Pembaruan online belum tersedia.", "Versi terpasang", "Sblm", "Lanjut", "Versi"},
+
+	{"Vita Pembaca Alkitab", "Cari dalam Alkitab...", "AYAT HARI INI", "KAD PANTAS", "Panduan Bacaan", "Penanda Buku", "Nota", "Sorotan", "disimpan", "Sambung Membaca", "Semak Kitab", "Mod Banding", "Import", "Tetapan", "Keluar", "Buka", "Baca", "Cari", "Mod Gelap", "Mod Cerah", "Kembali", "Utama", "Tutup", "Batal", "Mati", "Hidup", "Tetapan Bacaan", "Susun atur", "Saiz teks", "Teks tebal", "Tema", "Tukar Versi", "Versi 1", "Versi 2", "Bahasa Aplikasi", "Kemas Kini", "Belum tersedia", "Kemas kini dalam talian belum tersedia.", "Versi dipasang", "Sblm", "Seterus", "Versi"},
+
+	{"Vita Đọc Kinh Thánh", "Tìm trong Kinh Thánh...", "CÂU GỐC HÔM NAY", "THẺ NHANH", "Hướng Dẫn Đọc", "Đánh Dấu", "Ghi Chú", "Tô Sáng", "đã lưu", "Đọc Tiếp", "Duyệt Sách", "Chế Độ So Sánh", "Nhập", "Cài Đặt", "Thoát", "Mở", "Đọc", "Tìm", "Chế Độ Tối", "Chế Độ Sáng", "Quay Lại", "Trang Chủ", "Đóng", "Hủy", "Tắt", "Bật", "Cài Đặt Đọc", "Bố cục", "Cỡ chữ", "Chữ đậm", "Chủ đề", "Đổi Bản Dịch", "Bản 1", "Bản 2", "Ngôn Ngữ Ứng Dụng", "Cập Nhật", "Chưa khả dụng", "Cập nhật trực tuyến chưa khả dụng.", "Bản đã cài đặt", "Trước", "Sau", "Bản Dịch"},
+
+	{"Vita Msomaji Biblia", "Tafuta katika Biblia...", "AYA YA LEO", "KADI ZA HARAKA", "Mwongozo wa Kusoma", "Alamisho", "Maelezo", "Vivutio", "zimehifadhiwa", "Endelea Kusoma", "Vinjari Vitabu", "Linganisha", "Ingiza", "Mipangilio", "Toka", "Fungua", "Soma", "Tafuta", "Hali ya Giza", "Hali ya Mwanga", "Rudi", "Nyumbani", "Funga", "Ghairi", "Zima", "Washa", "Mipangilio ya Kusoma", "Mpangilio", "Ukubwa wa maandishi", "Maandishi mazito", "Mandhari", "Badilisha Toleo", "Toleo 1", "Toleo 2", "Lugha ya Programu", "Sasisha", "Haipatikani bado", "Masasisho bado hayapatikani.", "Matoleo yaliyopakuliwa", "Iliyopita", "Inayofuata", "Matoleo"},
+
+	{"Vita Bybelleser", "Soek in die Bybel...", "VERS VAN DIE DAG", "VINNIGE KAARTE", "Leesgids", "Boekmerke", "Notas", "Hoogtepunte", "gestoor", "Lees Verder", "Blaai deur Boeke", "Vergelykmodus", "Voer in", "Instellings", "Verlaat", "Open", "Lees", "Soek", "Donker Modus", "Lig Modus", "Terug", "Tuis", "Sluit", "Kanselleer", "Af", "Aan", "Leesinstellings", "Uitleg", "Teksgrootte", "Vetdruk", "Tema", "Wissel Weergawe", "Weergawe 1", "Weergawe 2", "App-taal", "Dateer op", "Nog nie beskikbaar", "Aanlyn opdaterings is nog nie beskikbaar nie.", "Geïnstalleerde weergawes", "Vorige", "Volgende", "Weergawes"},
+
+	{"Vita Oluka Bibeli", "Wa ninu Bibeli...", "ESE TI ONI", "AWON KAADI", "Itọsọna Kika", "Ami-iwe", "Akosile", "Ifami-si", "ti fipamo", "Tesiwaju Kika", "Wo Awon Iwe", "Ifiwewe", "Import", "Eto", "Jade", "Si", "Ka", "Wa", "Ipo Dudu", "Ipo Imole", "Pada", "Ile", "Ti", "Fagile", "Pa", "Tan", "Eto Kika", "Ifilele", "Iwon oro", "Oro nipon", "Akori", "Yi Eda Pada", "Eda 1", "Eda 2", "Ede App", "Imudojuiwon", "Ko tii si", "Imudojuiwon ori ayelujara ko tii si.", "Awon eda ti o wa", "Teleri", "Tokan", "Awon Eda"},
+
+	{"Vita Ogu Baibul", "Choo na Baibul...", "AMAOKWU TAA", "KAADI NGWA", "Ntuziaka Ọgụgụ", "Ihe Nribama", "Ndetu", "Ihe Ngosi", "echekwa", "Gaa n'ihu", "Choo Akwukwo", "Ntule", "Import", "Ntoala", "Puo", "Mepee", "Guo", "Choo", "Onodu Ojii", "Onodu Ihe", "Azu", "Ulo", "Mechie", "Kagbuo", "Gbanyuo", "Gbanye", "Ntoala Ogugu", "Nhazi", "Ogo ederede", "Ederede siri ike", "Isiokwu", "Gbanwee Ntughari", "Ntughari 1", "Ntughari 2", "Asusu App", "Mmelite", "O dighi ugbu a", "Mmelite n'intanet adighi ugbu a.", "Ntughari di", "Gara aga", "Ozo", "Ntughari"},
+
+	{"Vita Umfundi weBhayibheli", "Sesha eBhayibhelini...", "IVESI LANAMUHLA", "AMAKHADI ASHESHAYO", "Umhlahlandlela", "Izimpawu", "Amanothi", "Okugqanyisiwe", "kulondoloziwe", "Qhubeka Ufunda", "Phequlula Izincwadi", "Ukuqhathanisa", "Import", "Izilungiselelo", "Phuma", "Vula", "Funda", "Sesha", "Imodi Emnyama", "Imodi Ekhanyayo", "Emuva", "Ekhaya", "Vala", "Khansela", "Valiwe", "Vuliwe", "Izilungiselelo Zokufunda", "Isakhiwo", "Usayizi wombhalo", "Umbhalo ogqamile", "Itimu", "Shintsha Inguqulo", "Inguqulo 1", "Inguqulo 2", "Ulimi Lohlelo", "Buyekeza", "Akukatholakali", "Izibuyekezo azikatholakali okwamanje.", "Izinguqulo ezifakiwe", "Okwedlule", "Okulandelayo", "Izinguqulo"},
+
+	{"Vita Muverengi weBhaibheri", "Tsvaga muBhaibheri...", "VHESI RANHASI", "MAKADHI", "Gwaro reKuverenga", "Zviratidzo", "Zvinyorwa", "Zvakaratidzwa", "zvakachengetwa", "Ramba Uchiverenga", "Ongorora Mabhuku", "Kuenzanisa", "Import", "Zvirongwa", "Buda", "Vhura", "Verenga", "Tsvaga", "Rima", "Chiedza", "Dzoka", "Kumba", "Vhara", "Kanzura", "Kudzima", "Kubatidza", "Zvirongwa zveKuverenga", "Marongero", "Saizi yemavara", "Mavara makobvu", "Ruvara", "Chinja Shanduro", "Shanduro 1", "Shanduro 2", "Mutauro weApp", "Vandudza", "Hazvisati zvavapo", "Kuvandudza hakusati kwavapo.", "Shanduro dziripo", "Yapfuura", "Inotevera", "Shanduro"},
+
+	{"Vita Powerenga Baibulo", "Fufuzani m'Baibulo...", "VESI LA LERO", "MAKADI", "Kalozera", "Zizindikiro", "Zolemba", "Zowunikira", "zosungidwa", "Pitirizani Kuwerenga", "Sankhani Mabuku", "Kuyerekeza", "Import", "Zokonda", "Tulukani", "Tsegulani", "Werengani", "Fufuzani", "Mdima", "Kuwala", "Bwererani", "Kunyumba", "Tsekani", "Letsani", "Zimitsa", "Yatsa", "Zokonda Powerenga", "Masanjidwe", "Kukula kwa mawu", "Mawu okhuthala", "Mtundu", "Sinthani Baibulo", "Baibulo 1", "Baibulo 2", "Chilankhulo", "Sinthani", "Sichinapezeke", "Zosintha sizinapezeke pano.", "Mabaibulo omwe alipo", "Yam'mbuyo", "Yotsatira", "Mabaibulo"},
+
+	{"Vita Mpamaky Baiboly", "Karohy ao amin'ny Baiboly...", "ANDININY ANIO", "KARATRA HAINGANA", "Torolalana", "Marika", "Naoty", "Fanasongadinana", "voatahiry", "Tohizo ny Famakiana", "Hijery Boky", "Fampitahana", "Import", "Fikirakirana", "Hivoaka", "Sokafy", "Vakio", "Karohy", "Maizina", "Mazava", "Hiverina", "Fandraisana", "Hidio", "Ajanony", "Maty", "Velona", "Fikirakirana Famakiana", "Endrika", "Haben'ny soratra", "Soratra matevina", "Loko", "Hanova Dikan-teny", "Dikan-teny 1", "Dikan-teny 2", "Fitenin'ny App", "Fanavaozana", "Tsy mbola misy", "Tsy mbola misy ny fanavaozana.", "Dikan-teny misy", "Teo aloha", "Manaraka", "Dikan-teny"},
+
+	{"Vita Lektè Bib", "Chèche nan Bib la...", "VÈSÈ JOU A", "KAT RAPID", "Gid Lekti", "Makè", "Nòt", "Souliye", "sove", "Kontinye Li", "Chwazi Liv", "Konpare", "Import", "Paramèt", "Sòti", "Louvri", "Li", "Chèche", "Mòd Nwa", "Mòd Klè", "Retounen", "Akèy", "Fèmen", "Anile", "Fèmen", "Louvri", "Paramèt Lekti", "Dispozisyon", "Gwosè tèks", "Tèks gra", "Tèm", "Chanje Vèsyon", "Vèsyon 1", "Vèsyon 2", "Lang Aplikasyon", "Mizajou", "Poko disponib", "Mizajou sou entènèt poko disponib.", "Vèsyon enstale", "Anvan", "Apre", "Vèsyon yo"}
 };
 static const char *tr(int id)
 {
@@ -335,7 +338,7 @@ static const char *tr(int id)
 	return UI_STR[l][id];
 }
 
-// ---------------------------------------------------------------- Soft Pastel Themes (5 palettes)
+// ---- Themes
 #define NTHEMES 5
 static const char *THEME_NAMES[NTHEMES] = {"Sage", "Ocean", "Purple", "Sepia", "Teal"};
 typedef struct { unsigned int bg, fg, dim, sel, acc, card, border, surf, pill, pri; } MTheme;
@@ -413,8 +416,17 @@ static void rrect_border2(int x, int y, int w, int h, int r, unsigned int border
 	rrect(x + 2, y + 2, w - 4, h - 4, r > 2 ? r - 2 : r, fill);
 }
 
+static void sysfont_init(void);
+static void sysfont_fini(void);
+
 static void begin_frame(void)
 {
+	if (g_sysResetPending && !g_animActive && fabsf(g_dragX) <= 1.0f) {
+		g_sysResetPending = 0;
+		vita2d_wait_rendering_done();
+		sysfont_fini();
+		sysfont_init();
+	}
 	vita2d_start_drawing();
 	vita2d_clear_screen();
 	vita2d_draw_rectangle(0, 0, SCR_W, SCR_H, col_bg());
@@ -456,10 +468,300 @@ static void font_fini(void)
 	for (int b = 0; b < 5; b++)
 		for (int px = 0; px <= FONT_MAX_PX; px++)
 			if (g_vf[b][px]) { vita2d_free_font(g_vf[b][px]); g_vf[b][px] = NULL; }
+	for (int s = 0; s < N_SCRIPT_FONTS; s++) {
+		for (int px = 0; px <= FONT_MAX_PX; px++)
+			if (g_sfFont[s][px]) { vita2d_free_font(g_sfFont[s][px]); g_sfFont[s][px] = NULL; }
+		free(g_sfBuf[s]); g_sfBuf[s] = NULL; g_sfLen[s] = 0; g_sfTried[s] = 0;
+	}
 	for (int i = 0; i < 2; i++)
 		if (g_ftFace[i]) { FT_Done_Face(g_ftFace[i]); g_ftFace[i] = NULL; }
 	if (g_ftLib) { FT_Done_FreeType(g_ftLib); g_ftLib = NULL; }
 	for (int b = 0; b < 5; b++) { free(g_ttfBuf[b]); g_ttfBuf[b] = NULL; g_ttfLen[b] = 0; }
+}
+
+static int utf8_decode_one(const char *s, unsigned int *outCp)
+{
+	const unsigned char *p = (const unsigned char *)s;
+	unsigned int c = p[0];
+	if (c < 0x80) { *outCp = c; return 1; }
+	if ((c & 0xE0) == 0xC0 && (p[1] & 0xC0) == 0x80) {
+		*outCp = ((c & 0x1F) << 6) | (p[1] & 0x3F); return 2;
+	}
+	if ((c & 0xF0) == 0xE0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80) {
+		*outCp = ((c & 0x0F) << 12) | ((p[1] & 0x3F) << 6) | (p[2] & 0x3F); return 3;
+	}
+	if ((c & 0xF8) == 0xF0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80 && (p[3] & 0xC0) == 0x80) {
+		*outCp = ((c & 0x07) << 18) | ((p[1] & 0x3F) << 12) | ((p[2] & 0x3F) << 6) | (p[3] & 0x3F); return 4;
+	}
+	*outCp = 0xFFFD;
+	return 1;
+}
+
+static int utf8_encode_one(unsigned int cp, char *out)
+{
+	if (cp < 0x80) { out[0] = (char)cp; return 1; }
+	if (cp < 0x800) { out[0] = (char)(0xC0 | (cp >> 6)); out[1] = (char)(0x80 | (cp & 0x3F)); return 2; }
+	if (cp < 0x10000) { out[0] = (char)(0xE0 | (cp >> 12)); out[1] = (char)(0x80 | ((cp >> 6) & 0x3F)); out[2] = (char)(0x80 | (cp & 0x3F)); return 3; }
+	out[0] = (char)(0xF0 | (cp >> 18)); out[1] = (char)(0x80 | ((cp >> 12) & 0x3F)); out[2] = (char)(0x80 | ((cp >> 6) & 0x3F)); out[3] = (char)(0x80 | (cp & 0x3F)); return 4;
+}
+
+static int is_korean_cp(unsigned int c)
+{
+	return (c >= 0x1100 && c <= 0x11FF) || (c >= 0x3130 && c <= 0x318F) ||
+	       (c >= 0xA960 && c <= 0xA97F) || (c >= 0xAC00 && c <= 0xD7AF) ||
+	       (c >= 0xD7B0 && c <= 0xD7FF) || c == 0xFFE6;
+}
+static int is_japanese_cp(unsigned int c)
+{
+	return (c >= 0x3040 && c <= 0x30FF) || (c >= 0x31F0 && c <= 0x31FF) || (c >= 0xFF65 && c <= 0xFF9F);
+}
+static int is_chinese_cp(unsigned int c)
+{
+	return (c >= 0x3000 && c <= 0x303F) || (c >= 0x3100 && c <= 0x312F) ||
+	       (c >= 0x3400 && c <= 0x4DBF) || (c >= 0x4E00 && c <= 0x9FFF) ||
+	       (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE30 && c <= 0xFE4F) ||
+	       (c >= 0xFF00 && c <= 0xFFEF);
+}
+static int is_latin_cp(unsigned int c) { return c <= 0x052F; }
+
+static char g_bookNames[73][64];
+static char g_bookLangLoaded[16];
+static int g_bookCacheLang = -1, g_bookCachePrim = -99, g_bookCacheN = -1;
+static char g_bookCacheFile[96];
+
+static const char *detect_bible_script_lang(void)
+{
+	if (g_prim < 0 || g_bib[0].n <= 0) return "L00";
+	int lim = g_bib[0].n < 24 ? g_bib[0].n : 24;
+	int cjk = 0, trad = 0, simp = 0, cyr = 0, uk = 0;
+	int ar = 0, fa = 0, ur = 0;
+	for (int i = 0; i < lim; i++) {
+		const char *p = g_bib[0].v[i].t;
+		if (!p) continue;
+		while (*p) {
+			if ((unsigned char)*p < 0x80) { p++; continue; }
+			unsigned int cp = 0;
+			p += utf8_decode_one(p, &cp);
+			if (is_korean_cp(cp)) return "ko";
+			if (is_japanese_cp(cp)) return "ja";
+			if (is_chinese_cp(cp)) {
+				cjk++;
+				if (cp == 0x9019 || cp == 0x570B || cp == 0x8AAA || cp == 0x5011 || cp == 0x70BA ||
+				    cp == 0x8207 || cp == 0x5F9E || cp == 0x4F86 || cp == 0x7D93 || cp == 0x5275 || cp == 0x9748) trad++;
+				if (cp == 0x8FD9 || cp == 0x56FD || cp == 0x8BF4 || cp == 0x4EEC || cp == 0x4E3A ||
+				    cp == 0x4E0E || cp == 0x4ECE || cp == 0x6765 || cp == 0x7ECF || cp == 0x521B || cp == 0x7075) simp++;
+			}
+			else if (cp >= 0x0590 && cp <= 0x05FF) return "he";
+			else if ((cp >= 0x0370 && cp <= 0x03FF) || (cp >= 0x1F00 && cp <= 0x1FFF)) return "el";
+			else if (cp >= 0x0900 && cp <= 0x097F) return "hi";
+			else if (cp >= 0x0E00 && cp <= 0x0E7F) return "th";
+			else if (cp >= 0x0980 && cp <= 0x09FF) return "bn";
+			else if (cp >= 0x0B80 && cp <= 0x0BFF) return "ta";
+			else if (cp >= 0x0C00 && cp <= 0x0C7F) return "te";
+			else if (cp >= 0x0D00 && cp <= 0x0D7F) return "ml";
+			else if (cp >= 0x0A80 && cp <= 0x0AFF) return "gu";
+			else if (cp >= 0x0A00 && cp <= 0x0A7F) return "pa";
+			else if (cp >= 0x0C80 && cp <= 0x0CFF) return "kn";
+			else if (cp >= 0x1200 && cp <= 0x139F) return "am";
+			else if (cp >= 0x1000 && cp <= 0x109F) return "my";
+			else if (cp >= 0x1780 && cp <= 0x17FF) return "km";
+			else if (cp >= 0x0530 && cp <= 0x058F) return "hy";
+			else if (cp >= 0x10A0 && cp <= 0x10FF) return "ka";
+			else if (cp >= 0x0600 && cp <= 0x06FF) {
+				ar++;
+				if (cp == 0x0679 || cp == 0x0688 || cp == 0x0691 || cp == 0x06BA || cp == 0x06D2) ur++;
+				else if (cp == 0x067E || cp == 0x0686 || cp == 0x0698 || cp == 0x06AF || cp == 0x06CC) fa++;
+			}
+			else if (cp >= 0x0400 && cp <= 0x04FF) {
+				cyr++;
+				if (cp == 0x0407 || cp == 0x0457 || cp == 0x0404 || cp == 0x0454 || cp == 0x0490 || cp == 0x0491) uk++;
+			}
+		}
+	}
+	if (cjk > 0) return trad > simp ? "zh_tw" : "zh_cn";
+	if (ar > 0) return ur > 0 ? "ur" : (fa > 0 ? "fa" : "ar");
+	if (cyr > 0) return uk > 0 ? "L24" : "L23";
+	return "L00";
+}
+
+static void detect_target_book_lang(char *outKey, int sz)
+{
+	if (g_appLang > 0 && g_appLang < N_APP_LANGS) {
+		snprintf(outKey, (size_t)sz, "L%02d", g_appLang);
+		return;
+	}
+	if (g_prim < 0 || g_bib[0].n <= 0) {
+		snprintf(outKey, (size_t)sz, "L00");
+		return;
+	}
+	char meta[220];
+	snprintf(meta, sizeof meta, "%s|%s|%s", g_bib[0].lang, g_bib[0].ver, g_bib[0].file);
+	for (int i = 0; meta[i]; i++) meta[i] = (char)tolower((unsigned char)meta[i]);
+	if (strstr(meta, "chinese") || strstr(meta, "chi-") || strstr(meta, "cuv") || strstr(meta, "zh")) {
+		if (strstr(meta, "trad") || strstr(meta, "big5") || strstr(meta, "cht") || strstr(meta, "taiwan") || strstr(meta, "hong")) {
+			snprintf(outKey, (size_t)sz, "zh_tw"); return;
+		}
+		if (strstr(meta, "simp") || strstr(meta, "chs") || strstr(meta, "gb2312")) {
+			snprintf(outKey, (size_t)sz, "zh_cn"); return;
+		}
+	}
+	static const struct { const char *kw; const char *key; } MAP[] = {
+		{"english", "L00"}, {"eng-", "L00"}, {"kjv", "L00"},
+		{"korean", "ko"}, {"hangul", "ko"}, {"kor-", "ko"}, {"ko-", "ko"},
+		{"japanese", "ja"}, {"nihongo", "ja"}, {"jpn-", "ja"}, {"ja-", "ja"},
+		{"arabic", "ar"}, {"ara-", "ar"}, {"ar-", "ar"}, {"svd", "ar"},
+		{"hebrew", "he"}, {"heb-", "he"}, {"he-", "he"}, {"wlc", "he"},
+		{"greek", "el"}, {"grc-", "el"}, {"el-", "el"},
+		{"hindi", "hi"}, {"hin-", "hi"}, {"hi-", "hi"},
+		{"thai", "th"}, {"tha-", "th"}, {"th-", "th"},
+		{"bengali", "bn"}, {"ben-", "bn"},
+		{"tamil", "ta"}, {"tam-", "ta"},
+		{"telugu", "te"}, {"tel-", "te"},
+		{"malayalam", "ml"}, {"mal-", "ml"},
+		{"gujarati", "gu"}, {"guj-", "gu"},
+		{"punjabi", "pa"}, {"pan-", "pa"},
+		{"kannada", "kn"}, {"kan-", "kn"},
+		{"amharic", "am"}, {"amh-", "am"},
+		{"burmese", "my"}, {"myanmar", "my"}, {"mya-", "my"},
+		{"khmer", "km"}, {"khm-", "km"},
+		{"armenian", "hy"}, {"arm-", "hy"}, {"hye-", "hy"},
+		{"georgian", "ka"}, {"geo-", "ka"}, {"kat-", "ka"},
+		{"persian", "fa"}, {"farsi", "fa"}, {"fas-", "fa"},
+		{"urdu", "ur"}, {"urd-", "ur"},
+		{"latin", "la"}, {"vulgate", "la"}, {"lat-", "la"},
+		{"spanish", "L01"}, {"espanol", "L01"}, {"spa-", "L01"},
+		{"portuguese", "L02"}, {"portugues", "L02"}, {"por-", "L02"},
+		{"french", "L03"}, {"francais", "L03"}, {"fre-", "L03"}, {"fra-", "L03"},
+		{"german", "L04"}, {"deutsch", "L04"}, {"deu-", "L04"}, {"ger-", "L04"},
+		{"italian", "L05"}, {"italiano", "L05"}, {"ita-", "L05"},
+		{"polish", "L06"}, {"polski", "L06"}, {"pol-", "L06"},
+		{"dutch", "L07"}, {"nederlands", "L07"}, {"dut-", "L07"}, {"nld-", "L07"},
+		{"romanian", "L08"}, {"romana", "L08"}, {"ron-", "L08"},
+		{"hungarian", "L09"}, {"magyar", "L09"}, {"hun-", "L09"},
+		{"czech", "L10"}, {"cze-", "L10"}, {"ces-", "L10"},
+		{"slovak", "L11"}, {"slk-", "L11"},
+		{"croatian", "L12"}, {"hrv-", "L12"},
+		{"serbian", "L13"}, {"srp-", "L13"},
+		{"slovenian", "L14"}, {"slv-", "L14"},
+		{"swedish", "L15"}, {"svenska", "L15"}, {"swe-", "L15"},
+		{"norwegian", "L16"}, {"norsk", "L16"}, {"nor-", "L16"},
+		{"danish", "L17"}, {"dansk", "L17"}, {"dan-", "L17"},
+		{"finnish", "L18"}, {"suomi", "L18"}, {"fin-", "L18"},
+		{"latvian", "L19"}, {"estonian", "L21"}, {"lithuanian", "L20"}, {"catalan", "L22"},
+		{"russian", "L23"}, {"synodal", "L23"}, {"rus-", "L23"},
+		{"ukrainian", "L24"}, {"ukr-", "L24"},
+		{"bulgarian", "L25"}, {"bul-", "L25"},
+		{"turkish", "L26"}, {"tur-", "L26"},
+		{"tagalog", "L27"}, {"tgl-", "L27"},
+		{"cebuano", "L28"}, {"ceb-", "L28"},
+		{"indonesian", "L32"}, {"ind-", "L32"},
+		{"malay", "L33"}, {"msa-", "L33"},
+		{"vietnamese", "L34"}, {"vie-", "L34"},
+		{"swahili", "L35"}, {"swa-", "L35"},
+		{"afrikaans", "L36"}, {"afr-", "L36"},
+	};
+	const char *scriptKey = detect_bible_script_lang();
+	if (strcmp(scriptKey, "L00") != 0) {
+		snprintf(outKey, (size_t)sz, "%s", scriptKey);
+		return;
+	}
+	for (int i = 0; i < (int)(sizeof(MAP) / sizeof(MAP[0])); i++) {
+		if (strstr(meta, MAP[i].kw)) {
+			snprintf(outKey, (size_t)sz, "%s", MAP[i].key);
+			return;
+		}
+	}
+	snprintf(outKey, (size_t)sz, "L00");
+}
+
+static void books_ensure_lang(void)
+{
+	if (g_bookLangLoaded[0] && g_bookCacheLang == g_appLang && g_bookCachePrim == g_prim &&
+	    g_bookCacheN == g_bib[0].n && !strcmp(g_bookCacheFile, g_bib[0].file)) return;
+	g_bookCacheLang = g_appLang; g_bookCachePrim = g_prim; g_bookCacheN = g_bib[0].n;
+	snprintf(g_bookCacheFile, sizeof g_bookCacheFile, "%s", g_bib[0].file);
+	char key[16];
+	detect_target_book_lang(key, sizeof key);
+	if (g_bookLangLoaded[0] && !strcmp(g_bookLangLoaded, key)) return;
+	for (int i = 0; i < 73; i++) snprintf(g_bookNames[i], sizeof g_bookNames[i], "%s", BOOKS[i]);
+	if (strcmp(key, "L00") != 0) {
+		FILE *f = fopen("app0:data/books.txt", "rb");
+		if (f) {
+			char tag[24], line[256];
+			snprintf(tag, sizeof tag, "@%s", key);
+			int found = 0, idx = 0;
+			while (fgets(line, sizeof line, f)) {
+				int l = (int)strlen(line);
+				while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = 0;
+				if (!found) {
+					if (!strcmp(line, tag)) found = 1;
+				} else {
+					if (line[0] == '@' || idx >= 73) break;
+					if (line[0]) snprintf(g_bookNames[idx], sizeof g_bookNames[idx], "%s", line);
+					idx++;
+				}
+			}
+			fclose(f);
+		}
+	}
+	snprintf(g_bookLangLoaded, sizeof g_bookLangLoaded, "%s", key);
+}
+
+static const char *book_name(int b)
+{
+	books_ensure_lang();
+	if (b >= 1 && b <= 73 && g_bookNames[b - 1][0]) return g_bookNames[b - 1];
+	return BOOKS[(b >= 1 && b <= 73) ? (b - 1) : 0];
+}
+
+static void sysfont_init(void)
+{
+	const vita2d_system_pvf_config pvf5[] = {
+		{ SCE_PVF_LANGUAGE_K, is_korean_cp },
+		{ SCE_PVF_LANGUAGE_J, is_japanese_cp },
+		{ SCE_PVF_LANGUAGE_C, is_chinese_cp },
+		{ SCE_PVF_LANGUAGE_LATIN, is_latin_cp },
+		{ SCE_PVF_DEFAULT_LANGUAGE_CODE, NULL },
+	};
+	const vita2d_system_pvf_config pvf4[] = {
+		{ SCE_PVF_LANGUAGE_K, is_korean_cp },
+		{ SCE_PVF_LANGUAGE_C, is_chinese_cp },
+		{ SCE_PVF_LANGUAGE_LATIN, is_latin_cp },
+		{ SCE_PVF_LANGUAGE_J, NULL },
+	};
+	const vita2d_system_pvf_config pvf3[] = {
+		{ SCE_PVF_LANGUAGE_K, is_korean_cp },
+		{ SCE_PVF_LANGUAGE_LATIN, is_latin_cp },
+		{ SCE_PVF_LANGUAGE_J, NULL },
+	};
+	g_pvf = vita2d_load_system_pvf(5, pvf5);
+	if (!g_pvf) g_pvf = vita2d_load_system_pvf(4, pvf4);
+	if (!g_pvf) g_pvf = vita2d_load_system_pvf(3, pvf3);
+
+	const vita2d_system_pgf_config pgf5[] = {
+		{ SCE_FONT_LANGUAGE_KOREAN, is_korean_cp },
+		{ SCE_FONT_LANGUAGE_JAPANESE, is_japanese_cp },
+		{ SCE_FONT_LANGUAGE_CHINESE, is_chinese_cp },
+		{ SCE_FONT_LANGUAGE_LATIN, is_latin_cp },
+		{ SCE_FONT_LANGUAGE_DEFAULT, NULL },
+	};
+	const vita2d_system_pgf_config pgf4[] = {
+		{ SCE_FONT_LANGUAGE_KOREAN, is_korean_cp },
+		{ SCE_FONT_LANGUAGE_CJK, is_chinese_cp },
+		{ SCE_FONT_LANGUAGE_JAPANESE, is_japanese_cp },
+		{ SCE_FONT_LANGUAGE_DEFAULT, NULL },
+	};
+	const vita2d_system_pgf_config pgf3[] = {
+		{ SCE_FONT_LANGUAGE_KOREAN, is_korean_cp },
+		{ SCE_FONT_LANGUAGE_LATIN, is_latin_cp },
+		{ SCE_FONT_LANGUAGE_DEFAULT, NULL },
+	};
+	if (!g_pvf) {
+		g_font = vita2d_load_system_pgf(5, pgf5);
+		if (!g_font) g_font = vita2d_load_system_pgf(4, pgf4);
+		if (!g_font) g_font = vita2d_load_system_pgf(3, pgf3);
+		if (!g_font) g_font = vita2d_load_default_pgf();
+	}
 }
 
 static int scale_to_px(float s)
@@ -468,6 +770,98 @@ static int scale_to_px(float s)
 	if (px < 10) px = 10;
 	if (px > FONT_MAX_PX) px = FONT_MAX_PX;
 	return px;
+}
+
+static void sysfont_fini(void)
+{
+	if (g_pvf) { vita2d_free_pvf(g_pvf); g_pvf = NULL; }
+	if (g_font) { vita2d_free_pgf(g_font); g_font = NULL; }
+	memset(g_sysSeen, 0, sizeof g_sysSeen);
+	g_sysGlyphCount = 0;
+}
+
+static void sys_track_drawn_glyphs(const char *t)
+{
+	if (!t || g_inCurlTex || g_animActive || fabsf(g_dragX) > 1.0f) return;
+	for (const char *p = t; *p; ) {
+		unsigned int cp = 0;
+		p += utf8_decode_one(p, &cp);
+		if (cp >= 0x3000) {
+			unsigned int idx = cp & 8191u;
+			unsigned char bit = (unsigned char)(1u << (idx & 7u));
+			if (!(g_sysSeen[idx >> 3] & bit)) {
+				g_sysSeen[idx >> 3] |= bit;
+				g_sysGlyphCount++;
+			}
+		}
+	}
+	int cell = scale_to_px(SIZES[g_sizeIdx]) + 5;
+	int per = 512 / (cell > 1 ? cell : 1);
+	int cap = per * per - 40;
+	if (cap < 150) cap = 150;
+	if (cap > 380) cap = 380;
+	if (g_sysGlyphCount >= cap) {
+		unsigned int key = ((unsigned int)g_screen << 24) | ((unsigned int)g_book << 16) | (unsigned int)g_chap;
+		if (key != g_sysLastResetKey) {
+			g_sysResetPending = 1;
+			g_sysLastResetKey = key;
+		}
+	}
+}
+
+static void sys_draw_text(int x, int y, unsigned int c, float s, const char *t, int bold)
+{
+	sys_track_drawn_glyphs(t);
+	if (g_pvf) {
+		vita2d_pvf_draw_text(g_pvf, x, y, c, s, t);
+		if (bold) vita2d_pvf_draw_text(g_pvf, x + 1, y, c, s, t);
+	} else if (g_font) {
+		vita2d_pgf_draw_text(g_font, x, y, c, s, t);
+		if (bold) vita2d_pgf_draw_text(g_font, x + 1, y, c, s, t);
+	}
+}
+
+static int sys_cjk_char_width(int kind, int px, float s)
+{
+	static const char *const REP[3] = { "\xED\x95\x9C", "\xE6\xBC\xA2", "\xE3\x81\x82" };
+	if (!g_sysCjkAdv[kind][px]) {
+		int w = g_pvf ? vita2d_pvf_text_width(g_pvf, s, REP[kind]) :
+		        (g_font ? vita2d_pgf_text_width(g_font, s, REP[kind]) : px);
+		if (w <= 0) w = px;
+		g_sysCjkAdv[kind][px] = w;
+	}
+	return g_sysCjkAdv[kind][px];
+}
+
+static int sys_text_width(float s, const char *t)
+{
+	if (!t || !t[0]) return 0;
+	int px = scale_to_px(s);
+	int w = 0;
+	const char *p = t;
+	while (*p) {
+		unsigned int cp = 0;
+		int step = utf8_decode_one(p, &cp);
+		if (is_korean_cp(cp)) {
+			w += sys_cjk_char_width(0, px, s);
+			p += step;
+		} else if (is_chinese_cp(cp)) {
+			w += sys_cjk_char_width(1, px, s);
+			p += step;
+		} else if (is_japanese_cp(cp)) {
+			int adv = sys_cjk_char_width(2, px, s);
+			w += (cp >= 0xFF65 && cp <= 0xFF9F) ? ((adv + 1) / 2) : adv;
+			p += step;
+		} else {
+			char tmp[8];
+			memcpy(tmp, p, (size_t)step);
+			tmp[step] = 0;
+			w += g_pvf ? vita2d_pvf_text_width(g_pvf, s, tmp) :
+			     (g_font ? vita2d_pgf_text_width(g_font, s, tmp) : (px / 2));
+			p += step;
+		}
+	}
+	return w;
 }
 
 static int text_y_center(int boxY, int boxH, float scale)
@@ -482,7 +876,7 @@ static int icon_y_for_base(int baseY, float scale)
 	return baseY - (int)(scale_to_px(scale) * 0.36f + 0.5f);
 }
 
-static int g_hlPad = 6; // equal padding (px) around the text ink, both axes
+static int g_hlPad = 6;
 static void hl_y_band(int base, int lh, float scale, int *hy, int *hh)
 {
 	int px = scale_to_px(scale);
@@ -497,6 +891,280 @@ static void hl_y_band(int base, int lh, float scale, int *hy, int *hh)
 	*hy = mid - h / 2;
 }
 
+static const char *const SCRIPT_FONT_PATHS[N_SCRIPT_FONTS] = {
+	"app0:data/fonts/dejavu.ttf",
+	"app0:data/fonts/devanagari.ttf",
+	"app0:data/fonts/thai.ttf",
+	"app0:data/fonts/bengali.ttf",
+	"app0:data/fonts/tamil.ttf",
+	"app0:data/fonts/telugu.ttf",
+	"app0:data/fonts/malayalam.ttf",
+	"app0:data/fonts/gujarati.ttf",
+	"app0:data/fonts/gurmukhi.ttf",
+	"app0:data/fonts/kannada.ttf",
+	"app0:data/fonts/ethiopic.ttf",
+	"app0:data/fonts/myanmar.ttf",
+	"app0:data/fonts/khmer.ttf",
+};
+
+static vita2d_font *get_script_font(int slot, int px)
+{
+	if (slot < 0 || slot >= N_SCRIPT_FONTS) return NULL;
+	px = (px + 1) & ~1;
+	if (px < 12) px = 12;
+	if (px > FONT_MAX_PX) px = FONT_MAX_PX;
+	if (!g_sfTried[slot]) {
+		g_sfTried[slot] = 1;
+		g_sfBuf[slot] = load_file_mem(SCRIPT_FONT_PATHS[slot], &g_sfLen[slot]);
+	}
+	if (!g_sfBuf[slot]) return NULL;
+	if (!g_sfFont[slot][px]) g_sfFont[slot][px] = vita2d_load_font_mem(g_sfBuf[slot], g_sfLen[slot]);
+	return g_sfFont[slot][px];
+}
+
+static int is_rtl_cp(unsigned int cp)
+{
+	return (cp >= 0x0590 && cp <= 0x05FF) || (cp >= 0x0600 && cp <= 0x06FF) ||
+	       (cp >= 0x0700 && cp <= 0x077F) || (cp >= 0x08A0 && cp <= 0x08FF) ||
+	       (cp >= 0xFB1D && cp <= 0xFDFF) || (cp >= 0xFE70 && cp <= 0xFEFF);
+}
+
+static int has_rtl_utf8_n(const char *s, int len)
+{
+	if (!s || len <= 0) return 0;
+	const char *p = s, *end = s + len;
+	while (p < end && *p) {
+		if ((unsigned char)*p < 0x80) { p++; continue; }
+		unsigned int cp = 0;
+		int step = utf8_decode_one(p, &cp);
+		if (is_rtl_cp(cp)) return 1;
+		p += step;
+	}
+	return 0;
+}
+
+static int is_arabic_tashkeel(unsigned int cp)
+{
+	return (cp >= 0x0610 && cp <= 0x061A) || (cp >= 0x064B && cp <= 0x065F) ||
+	       cp == 0x0670 || (cp >= 0x06D6 && cp <= 0x06ED);
+}
+
+static int is_combining_mark(unsigned int cp)
+{
+	return is_arabic_tashkeel(cp) ||
+	       (cp >= 0x0300 && cp <= 0x036F) ||
+	       (cp >= 0x0591 && cp <= 0x05BD) || cp == 0x05BF ||
+	       (cp >= 0x05C1 && cp <= 0x05C2) || (cp >= 0x05C4 && cp <= 0x05C7) ||
+	       cp == 0x0E31 || (cp >= 0x0E34 && cp <= 0x0E3A) || (cp >= 0x0E47 && cp <= 0x0E4E) ||
+	       (cp >= 0x0900 && cp <= 0x0903) || (cp >= 0x093A && cp <= 0x094F) || (cp >= 0x0951 && cp <= 0x0957) ||
+	       (cp >= 0x102B && cp <= 0x103E) || (cp >= 0x17B4 && cp <= 0x17D3);
+}
+
+typedef struct { unsigned short cp, iso, fin, ini, med; } ArForm;
+static const ArForm AR_FORMS[] = {
+	{0x0621, 0xFE80, 0x0000, 0x0000, 0x0000},
+	{0x0622, 0xFE81, 0xFE82, 0x0000, 0x0000},
+	{0x0623, 0xFE83, 0xFE84, 0x0000, 0x0000},
+	{0x0624, 0xFE85, 0xFE86, 0x0000, 0x0000},
+	{0x0625, 0xFE87, 0xFE88, 0x0000, 0x0000},
+	{0x0626, 0xFE89, 0xFE8A, 0xFE8B, 0xFE8C},
+	{0x0627, 0xFE8D, 0xFE8E, 0x0000, 0x0000},
+	{0x0628, 0xFE8F, 0xFE90, 0xFE91, 0xFE92},
+	{0x0629, 0xFE93, 0xFE94, 0x0000, 0x0000},
+	{0x062A, 0xFE95, 0xFE96, 0xFE97, 0xFE98},
+	{0x062B, 0xFE99, 0xFE9A, 0xFE9B, 0xFE9C},
+	{0x062C, 0xFE9D, 0xFE9E, 0xFE9F, 0xFEA0},
+	{0x062D, 0xFEA1, 0xFEA2, 0xFEA3, 0xFEA4},
+	{0x062E, 0xFEA5, 0xFEA6, 0xFEA7, 0xFEA8},
+	{0x062F, 0xFEA9, 0xFEAA, 0x0000, 0x0000},
+	{0x0630, 0xFEAB, 0xFEAC, 0x0000, 0x0000},
+	{0x0631, 0xFEAD, 0xFEAE, 0x0000, 0x0000},
+	{0x0632, 0xFEAF, 0xFEB0, 0x0000, 0x0000},
+	{0x0633, 0xFEB1, 0xFEB2, 0xFEB3, 0xFEB4},
+	{0x0634, 0xFEB5, 0xFEB6, 0xFEB7, 0xFEB8},
+	{0x0635, 0xFEB9, 0xFEBA, 0xFEBB, 0xFEBC},
+	{0x0636, 0xFEBD, 0xFEBE, 0xFEBF, 0xFEC0},
+	{0x0637, 0xFEC1, 0xFEC2, 0xFEC3, 0xFEC4},
+	{0x0638, 0xFEC5, 0xFEC6, 0xFEC7, 0xFEC8},
+	{0x0639, 0xFEC9, 0xFECA, 0xFECB, 0xFECC},
+	{0x063A, 0xFECD, 0xFECE, 0xFECF, 0xFED0},
+	{0x0640, 0x0640, 0x0640, 0x0640, 0x0640},
+	{0x0641, 0xFED1, 0xFED2, 0xFED3, 0xFED4},
+	{0x0642, 0xFED5, 0xFED6, 0xFED7, 0xFED8},
+	{0x0643, 0xFED9, 0xFEDA, 0xFEDB, 0xFEDC},
+	{0x0644, 0xFEDD, 0xFEDE, 0xFEDF, 0xFEE0},
+	{0x0645, 0xFEE1, 0xFEE2, 0xFEE3, 0xFEE4},
+	{0x0646, 0xFEE5, 0xFEE6, 0xFEE7, 0xFEE8},
+	{0x0647, 0xFEE9, 0xFEEA, 0xFEEB, 0xFEEC},
+	{0x0648, 0xFEED, 0xFEEE, 0x0000, 0x0000},
+	{0x0649, 0xFEEF, 0xFEF0, 0x0000, 0x0000},
+	{0x064A, 0xFEF1, 0xFEF2, 0xFEF3, 0xFEF4},
+	{0x0671, 0xFB50, 0xFB51, 0x0000, 0x0000},
+	{0x067E, 0xFB56, 0xFB57, 0xFB58, 0xFB59},
+	{0x0686, 0xFB7A, 0xFB7B, 0xFB7C, 0xFB7D},
+	{0x0698, 0xFB8A, 0xFB8B, 0x0000, 0x0000},
+	{0x06A9, 0xFB8E, 0xFB8F, 0xFB90, 0xFB91},
+	{0x06AF, 0xFB92, 0xFB93, 0xFB94, 0xFB95},
+	{0x06C0, 0xFBA4, 0xFBA5, 0x0000, 0x0000},
+	{0x06C1, 0xFBA6, 0xFBA7, 0xFBA8, 0xFBA9},
+	{0x06CC, 0xFBFC, 0xFBFD, 0xFBFE, 0xFBFF},
+	{0x06D2, 0xFBAE, 0xFBAF, 0x0000, 0x0000},
+};
+
+static const ArForm *ar_lookup(unsigned int cp)
+{
+	if (cp >= 0x0621 && cp <= 0x063A) return &AR_FORMS[cp - 0x0621];
+	if (cp >= 0x0640 && cp <= 0x064A) return &AR_FORMS[26 + (cp - 0x0640)];
+	for (int i = 37; i < (int)(sizeof(AR_FORMS) / sizeof(AR_FORMS[0])); i++)
+		if (AR_FORMS[i].cp == cp) return &AR_FORMS[i];
+	return NULL;
+}
+
+static int ar_joins_left(unsigned int cp)
+{
+	const ArForm *f = ar_lookup(cp);
+	return f && f->ini != 0;
+}
+
+static int ar_joins_right(unsigned int cp)
+{
+	const ArForm *f = ar_lookup(cp);
+	return f && f->fin != 0;
+}
+
+static unsigned int bidi_mirror_cp(unsigned int cp)
+{
+	switch (cp) {
+		case '(': return ')'; case ')': return '(';
+		case '[': return ']'; case ']': return '[';
+		case '{': return '}'; case '}': return '{';
+		case 0x00AB: return 0x00BB; case 0x00BB: return 0x00AB;
+		case 0x2039: return 0x203A; case 0x203A: return 0x2039;
+		default: return cp;
+	}
+}
+
+static int is_ltr_alnum_cp(unsigned int cp)
+{
+	return (cp >= '0' && cp <= '9') || (cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z') ||
+	       (cp >= 0x0660 && cp <= 0x0669) || (cp >= 0x06F0 && cp <= 0x06F9);
+}
+
+static void bidi_shape_utf8(const char *in, char *out, int outSz)
+{
+	if (!in || !out || outSz < 2) { if (out && outSz > 0) out[0] = 0; return; }
+	unsigned int raw[512];
+	int n = 0;
+	for (const char *p = in; *p && n < 510; ) p += utf8_decode_one(p, &raw[n++]);
+
+	unsigned int shaped[512];
+	int ns = 0;
+	for (int i = 0; i < n && ns < 510; i++) {
+		unsigned int cp = raw[i];
+		if (is_arabic_tashkeel(cp)) { shaped[ns++] = cp; continue; }
+		const ArForm *af = ar_lookup(cp);
+		if (!af) { shaped[ns++] = bidi_mirror_cp(cp); continue; }
+
+		int pi = i - 1;
+		while (pi >= 0 && is_arabic_tashkeel(raw[pi])) pi--;
+		int prevLeft = (pi >= 0) ? ar_joins_left(raw[pi]) : 0;
+
+		if (cp == 0x0644) {
+			int ni = i + 1;
+			while (ni < n && is_arabic_tashkeel(raw[ni])) ni++;
+			if (ni < n && (raw[ni] == 0x0622 || raw[ni] == 0x0623 || raw[ni] == 0x0625 || raw[ni] == 0x0627)) {
+				unsigned int ligIso = 0xFEFB;
+				if (raw[ni] == 0x0622) ligIso = 0xFEF5;
+				else if (raw[ni] == 0x0623) ligIso = 0xFEF7;
+				else if (raw[ni] == 0x0625) ligIso = 0xFEF9;
+				shaped[ns++] = prevLeft ? (ligIso + 1) : ligIso;
+				for (int k = i + 1; k < ni && ns < 510; k++) shaped[ns++] = raw[k];
+				i = ni;
+				continue;
+			}
+		}
+
+		int ni = i + 1;
+		while (ni < n && is_arabic_tashkeel(raw[ni])) ni++;
+		int nextRight = (ni < n) ? ar_joins_right(raw[ni]) : 0;
+
+		int joinPrev = prevLeft && af->fin != 0;
+		int joinNext = nextRight && af->ini != 0;
+		if (joinPrev && joinNext && af->med) shaped[ns++] = af->med;
+		else if (joinPrev && af->fin) shaped[ns++] = af->fin;
+		else if (joinNext && af->ini) shaped[ns++] = af->ini;
+		else shaped[ns++] = af->iso;
+	}
+
+	struct { short st, cnt; } cl[512];
+	int ncl = 0;
+	for (int i = 0; i < ns; i++) {
+		if (ncl > 0 && is_combining_mark(shaped[i])) {
+			cl[ncl - 1].cnt++;
+		} else {
+			cl[ncl].st = (short)i;
+			cl[ncl].cnt = 1;
+			ncl++;
+		}
+	}
+
+	for (int l = 0, r = ncl - 1; l < r; l++, r--) {
+		short ts = cl[l].st, tc = cl[l].cnt;
+		cl[l].st = cl[r].st; cl[l].cnt = cl[r].cnt;
+		cl[r].st = ts; cl[r].cnt = tc;
+	}
+
+	int idx = 0;
+	while (idx < ncl) {
+		unsigned int b = shaped[cl[idx].st];
+		if (!is_ltr_alnum_cp(b)) { idx++; continue; }
+		int lastAlnum = idx, j = idx + 1;
+		while (j < ncl) {
+			unsigned int jb = shaped[cl[j].st];
+			if (is_rtl_cp(jb)) break;
+			if (is_ltr_alnum_cp(jb)) lastAlnum = j;
+			j++;
+		}
+		for (int l = idx, r = lastAlnum; l < r; l++, r--) {
+			short ts = cl[l].st, tc = cl[l].cnt;
+			cl[l].st = cl[r].st; cl[l].cnt = cl[r].cnt;
+			cl[r].st = ts; cl[r].cnt = tc;
+		}
+		idx = lastAlnum + 1;
+	}
+
+	int o = 0;
+	for (int c = 0; c < ncl; c++) {
+		for (int k = 0; k < cl[c].cnt; k++) {
+			if (o + 5 >= outSz) break;
+			o += utf8_encode_one(shaped[cl[c].st + k], out + o);
+		}
+	}
+	out[o] = 0;
+}
+
+static int script_slot_for_cp(unsigned int cp)
+{
+	if (is_korean_cp(cp) || is_japanese_cp(cp) || is_chinese_cp(cp)) return -2;
+	if (cp >= 0x0900 && cp <= 0x097F) return 1;
+	if (cp >= 0x0E00 && cp <= 0x0E7F) return 2;
+	if (cp >= 0x0980 && cp <= 0x09FF) return 3;
+	if (cp >= 0x0B80 && cp <= 0x0BFF) return 4;
+	if (cp >= 0x0C00 && cp <= 0x0C7F) return 5;
+	if (cp >= 0x0D00 && cp <= 0x0D7F) return 6;
+	if (cp >= 0x0A80 && cp <= 0x0AFF) return 7;
+	if (cp >= 0x0A00 && cp <= 0x0A7F) return 8;
+	if (cp >= 0x0C80 && cp <= 0x0CFF) return 9;
+	if ((cp >= 0x1200 && cp <= 0x139F) || (cp >= 0x2D80 && cp <= 0x2DDF) || (cp >= 0xAB00 && cp <= 0xAB2F)) return 10;
+	if (cp >= 0x1000 && cp <= 0x109F) return 11;
+	if (cp >= 0x1780 && cp <= 0x17FF) return 12;
+	if (cp < 0x80) return -1;
+	if (is_rtl_cp(cp) || (cp >= 0x0370 && cp <= 0x03FF) || (cp >= 0x1F00 && cp <= 0x1FFF) ||
+	    (cp >= 0x0530 && cp <= 0x058F) || (cp >= 0x10A0 && cp <= 0x10FF)) return 0;
+	if (g_ftFace[0] && FT_Get_Char_Index(g_ftFace[0], cp) != 0) return -1;
+	return 0;
+}
+
 static int ttf_supports_fam(int serif, const char *t)
 {
 	int baseSlot = serif ? 2 : 0;
@@ -507,16 +1175,10 @@ static int ttf_supports_fam(int serif, const char *t)
 		if (*p < 0x80) { p++; continue; }
 		if (!face) return 0;
 		unsigned int cp = 0;
-		if ((*p & 0xE0) == 0xC0 && (p[1] & 0xC0) == 0x80) {
-			cp = ((p[0] & 0x1F) << 6) | (p[1] & 0x3F); p += 2;
-		} else if ((*p & 0xF0) == 0xE0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80) {
-			cp = ((p[0] & 0x0F) << 12) | ((p[1] & 0x3F) << 6) | (p[2] & 0x3F); p += 3;
-		} else if ((*p & 0xF8) == 0xF0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80 && (p[3] & 0xC0) == 0x80) {
-			cp = ((p[0] & 0x07) << 18) | ((p[1] & 0x3F) << 12) | ((p[2] & 0x3F) << 6) | (p[3] & 0x3F); p += 4;
-		} else {
-			return 0;
-		}
-		if (FT_Get_Char_Index(face, cp) == 0) return 0;
+		int step = utf8_decode_one((const char *)p, &cp);
+		if (cp == 0xFFFD && (unsigned char)p[0] >= 0x80) return 0;
+		p += step;
+		if (is_rtl_cp(cp) || FT_Get_Char_Index(face, cp) == 0) return 0;
 	}
 	return 1;
 }
@@ -530,37 +1192,95 @@ static vita2d_font *get_vfont_fam(int serif, int bold, int px)
 	return g_vf[slot][px];
 }
 
-static void text_fam(int x, int y, unsigned int c, float s, const char *t, int bold, int serif)
+static int render_or_measure_fam(int draw, int x, int y, unsigned int c, float s, const char *t, int bold, int serif)
 {
-	if (!t || !t[0]) return;
-	if (serif && ttf_supports_fam(1, t)) {
-		int px = scale_to_px(s);
+	if (!t || !t[0]) return 0;
+	int px = scale_to_px(s);
+	if (serif && g_ttfBuf[2] && ttf_supports_fam(1, t)) {
 		vita2d_font *f = get_vfont_fam(1, bold, px);
-		if (f) { vita2d_font_draw_text(f, x, y, c, (unsigned int)px, t); return; }
+		if (f) {
+			if (draw) vita2d_font_draw_text(f, x, y, c, (unsigned int)px, t);
+			return draw ? 0 : vita2d_font_text_width(f, (unsigned int)px, t);
+		}
 	}
 	if (ttf_supports_fam(0, t)) {
-		int px = scale_to_px(s);
 		vita2d_font *f = get_vfont_fam(0, bold, px);
-		if (f) { vita2d_font_draw_text(f, x, y, c, (unsigned int)px, t); return; }
+		if (f) {
+			if (draw) vita2d_font_draw_text(f, x, y, c, (unsigned int)px, t);
+			return draw ? 0 : vita2d_font_text_width(f, (unsigned int)px, t);
+		}
 	}
-	vita2d_pgf_draw_text(g_font, x, y, c, s, t);
-	if (bold) vita2d_pgf_draw_text(g_font, x + 1, y, c, s, t);
+
+	char shapedBuf[1024];
+	const char *src = t;
+	if (has_rtl_utf8_n(t, (int)strlen(t))) {
+		bidi_shape_utf8(t, shapedBuf, (int)sizeof(shapedBuf));
+		src = shapedBuf;
+	}
+
+	int curX = x, totalW = 0;
+	const char *p = src;
+	while (*p) {
+		unsigned int cp0 = 0;
+		int step0 = utf8_decode_one(p, &cp0);
+		int slot = script_slot_for_cp(cp0);
+		const char *q = p + step0;
+		int rlen = step0;
+		while (*q && rlen < 500) {
+			unsigned int cpn = 0;
+			int stepn = utf8_decode_one(q, &cpn);
+			int nslot = script_slot_for_cp(cpn);
+			if (cpn == ' ' && (slot == 0 || slot == -2)) nslot = slot;
+			if (nslot != slot) break;
+			q += stepn;
+			rlen += stepn;
+		}
+		char run[512];
+		memcpy(run, p, (size_t)rlen);
+		run[rlen] = 0;
+
+		int needW = (!draw || *q != 0);
+		int rw = 0;
+		if (slot == -1) {
+			vita2d_font *f = get_vfont_fam(serif, bold, px);
+			if (f) {
+				if (draw) vita2d_font_draw_text(f, curX, y, c, (unsigned int)px, run);
+				if (needW) rw = vita2d_font_text_width(f, (unsigned int)px, run);
+			} else {
+				if (draw) sys_draw_text(curX, y, c, s, run, bold);
+				if (needW) rw = sys_text_width(s, run);
+			}
+		} else if (slot == -2) {
+			if (draw) sys_draw_text(curX, y, c, s, run, bold);
+			if (needW) rw = sys_text_width(s, run);
+		} else {
+			vita2d_font *f = get_script_font(slot, px);
+			if (f) {
+				if (draw) {
+					vita2d_font_draw_text(f, curX, y, c, (unsigned int)px, run);
+					if (bold) vita2d_font_draw_text(f, curX + 1, y, c, (unsigned int)px, run);
+				}
+				if (needW) rw = vita2d_font_text_width(f, (unsigned int)px, run);
+			} else {
+				if (draw) sys_draw_text(curX, y, c, s, run, bold);
+				if (needW) rw = sys_text_width(s, run);
+			}
+		}
+		curX += rw;
+		totalW += rw;
+		p = q;
+	}
+	return totalW;
+}
+
+static void text_fam(int x, int y, unsigned int c, float s, const char *t, int bold, int serif)
+{
+	render_or_measure_fam(1, x, y, c, s, t, bold, serif);
 }
 
 static int twidth_fam(float s, const char *t, int bold, int serif)
 {
-	if (!t || !t[0]) return 0;
-	if (serif && ttf_supports_fam(1, t)) {
-		int px = scale_to_px(s);
-		vita2d_font *f = get_vfont_fam(1, bold, px);
-		if (f) return vita2d_font_text_width(f, (unsigned int)px, t);
-	}
-	if (ttf_supports_fam(0, t)) {
-		int px = scale_to_px(s);
-		vita2d_font *f = get_vfont_fam(0, bold, px);
-		if (f) return vita2d_font_text_width(f, (unsigned int)px, t);
-	}
-	return vita2d_pgf_text_width(g_font, s, t);
+	return render_or_measure_fam(0, 0, 0, 0, s, t, bold, serif);
 }
 
 static void text_ex(int x, int y, unsigned int c, float s, const char *t, int bold) { text_fam(x, y, c, s, t, bold, 0); }
@@ -570,9 +1290,11 @@ static int twidth_serif(float s, const char *t, int bold) { return twidth_fam(s,
 static void text(int x, int y, unsigned int c, float s, const char *t)
 {
 	text_ex(x, y, c, s, t, 0);
-	/* subtle extra weight: faint second pass 1px to the right */
-	unsigned int a = ((c >> 24) & 255u) * 45u / 100u;
-	text_ex(x + 1, y, (c & 0x00FFFFFFu) | (a << 24), s, t, 0);
+	if (ttf_supports_fam(0, t)) {
+
+		unsigned int a = ((c >> 24) & 255u) * 45u / 100u;
+		text_ex(x + 1, y, (c & 0x00FFFFFFu) | (a << 24), s, t, 0);
+	}
 }
 static void text_b(int x, int y, unsigned int c, float s, const char *t) { text_ex(x, y, c, s, t, 1); }
 static int twidth(float s, const char *t) { return twidth_ex(s, t, 0); }
@@ -598,9 +1320,9 @@ static int twidth_i(float s, const char *t)
 	return f ? vita2d_font_text_width(f, (unsigned int)px, t) : twidth_ex(s, t, 0);
 }
 
-// ---------------------------------------------------------------- High-res SDF anti-aliased controller button icons
+// ---- Controller Icons
 #define BTN_TEX_SZ 48
-static vita2d_texture *g_btnTex[5]; // 0=T, 1=S, 2=O, 3=X, 4=D-pad
+static vita2d_texture *g_btnTex[5];
 
 static float sdf_box(float px, float py, float bx, float by, float r)
 {
@@ -613,7 +1335,7 @@ static float sdf_box(float px, float py, float bx, float by, float r)
 
 static float sdf_eq_tri(float px, float py, float r)
 {
-	// Pointing UP (screen y goes down, so negate py)
+
 	const float k = 1.7320508f;
 	float x = fabsf(px) - r;
 	float y = -py + r / k;
@@ -644,17 +1366,17 @@ static void btn_icons_init(void)
 				float nx = ((float)x + 0.5f) / (float)BTN_TEX_SZ * 2.0f - 1.0f;
 				float d = 1.0f;
 				if (k < 4) {
-					// Crisp bold outer ring (matches reference image)
+
 					float rlen = sqrtf(nx * nx + ny * ny);
 					float dRing = fabsf(rlen - 0.84f) - 0.085f;
 					float dSym = 1.0f;
-					if (k == 0) { // Solid rounded Triangle
+					if (k == 0) {
 						dSym = sdf_eq_tri(nx, ny - 0.06f, 0.42f) - 0.065f;
-					} else if (k == 1) { // Solid rounded Square
+					} else if (k == 1) {
 						dSym = sdf_box(nx, ny, 0.39f, 0.39f, 0.085f);
-					} else if (k == 2) { // Solid Circle
+					} else if (k == 2) {
 						dSym = rlen - 0.44f;
-					} else { // Solid chunky rounded X (45-deg cross)
+					} else {
 						float rx = (nx + ny) * 0.70710678f;
 						float ry = (ny - nx) * 0.70710678f;
 						float b1 = sdf_box(rx, ry, 0.46f, 0.145f, 0.065f);
@@ -663,7 +1385,7 @@ static void btn_icons_init(void)
 					}
 					d = dRing < dSym ? dRing : dSym;
 				} else {
-					// Crisp rounded D-pad
+
 					float b1 = sdf_box(nx, ny, 0.80f, 0.27f, 0.12f);
 					float b2 = sdf_box(nx, ny, 0.27f, 0.80f, 0.12f);
 					float pad = b1 < b2 ? b1 : b2;
@@ -709,11 +1431,6 @@ static void draw_ps_btn_col(int cx, int cy, int r, char kind, unsigned int ic)
 	float sc = sz / (float)BTN_TEX_SZ;
 	vita2d_draw_texture_tint_scale(g_btnTex[idx], (float)cx - sz * 0.5f, (float)cy - sz * 0.5f, sc, sc, ic);
 }
-static void draw_ps_btn_solid(int cx, int cy, int r, char kind, unsigned int bg, unsigned int fg)
-{
-	(void)fg;
-	draw_ps_btn_col(cx, cy, r, kind, bg);
-}
 static void draw_dpad_icon(int cx, int cy, unsigned int c)
 {
 	if (!g_btnTex[4]) return;
@@ -729,7 +1446,7 @@ static void draw_lr_icon(int cx, int cy, unsigned int c)
 	draw_thick_seg(cx + 9, cy, cx + 5, cy - 4, 1.5f, c);
 	draw_thick_seg(cx + 9, cy, cx + 5, cy + 4, 1.5f, c);
 }
-// ---------------------------------------------------------------- Outlined Rounded-Stroke UI Icon Set (48x48 SDF textures)
+// ---- UI Icons
 enum {
 	UI_IC_HOME = 0, UI_IC_BOOKMARK, UI_IC_BOOKMARK_FILL, UI_IC_PENCIL, UI_IC_HIGHLIGHT,
 	UI_IC_SEARCH, UI_IC_GEAR, UI_IC_DOWNLOAD, UI_IC_POWER, UI_IC_PLAY,
@@ -752,7 +1469,7 @@ static float fmin2(float a, float b) { return a < b ? a : b; }
 static void ui_icons_init(void)
 {
 	const float aa = 2.6f / (float)BTN_TEX_SZ;
-	const float st = 0.088f; // crisp uniform rounded stroke matching icon sheet
+	const float st = 0.088f;
 	for (int k = 0; k < UI_IC_COUNT; k++) {
 		vita2d_texture *t = vita2d_create_empty_texture(BTN_TEX_SZ, BTN_TEX_SZ);
 		if (!t) continue;
@@ -792,7 +1509,7 @@ static void ui_icons_init(void)
 					break;
 				}
 				case UI_IC_PENCIL: {
-					// Diagonal outlined pencil (top-right to bottom-left)
+
 					float rx = (nx - ny) * 0.70710678f;
 					float ry = (nx + ny) * 0.70710678f;
 					float body = fabsf(sdf_box(rx - 0.10f, ry, 0.56f, 0.21f, 0.06f)) - st * 0.85f;
@@ -803,7 +1520,7 @@ static void ui_icons_init(void)
 					break;
 				}
 				case UI_IC_HIGHLIGHT: {
-					// Clean diagonal chisel-tip highlighter pen + bottom highlight bar
+
 					float px2 = nx - 0.04f, py2 = ny + 0.14f;
 					float rx = (px2 - py2) * 0.70710678f;
 					float ry = (px2 + py2) * 0.70710678f;
@@ -957,10 +1674,6 @@ static void draw_oval_btn(int cx, int cy, int w, const char *lbl, unsigned int c
 	int tw = twidth_b(0.52f, lbl);
 	text_b(cx - tw / 2, text_y_center(y0, h, 0.52f), c, 0.52f, lbl);
 }
-static void draw_caret_down(int x, int y, unsigned int c)
-{
-	draw_ui_icon(UI_IC_ARROW_DOWN, x + 4, y + 2, 13.0f, c);
-}
 static void draw_bookmark_icon(int x, int y, int filled, unsigned int c)
 {
 	draw_ui_icon(filled ? UI_IC_BOOKMARK_FILL : UI_IC_BOOKMARK, x + 5, y + 7, 16.0f, c);
@@ -1011,7 +1724,7 @@ static void draw_choice_pill(int x, int y, int w, int h, const char *val, float 
 	draw_arrow_down(x + w - 18, y + h / 2, active ? col_on_acc() : col_fg());
 }
 
-// ---------------------------------------------------------------- Scrollable Dropdown Popup
+// ---- Dropdown
 enum { DROP_NONE = 0, DROP_LAYOUT, DROP_SIZE, DROP_THEME, DROP_VER1, DROP_VER2, DROP_APPLANG, DROP_VERACT };
 typedef struct {
 	int active, tag, count, sel, top, cur, orig;
@@ -1250,7 +1963,7 @@ static void draw_list(int n, RowFn fn, int sel, int *top, int rowh, int y0, int 
 	if (n == 0) text(50, y0 + 36, col_dim(), 1.0f, "(nothing here)");
 }
 
-// ---------------------------------------------------------------- modal helpers
+// ---- Modals
 static unsigned int pad_down_wait(void)
 {
 	static SceCtrlData prev;
@@ -1263,7 +1976,7 @@ static unsigned int pad_down_wait(void)
 
 static int message_box(const char *l1, const char *l2, int ask)
 {
-	int tprev = 1; // require fresh tap
+	int tprev = 1;
 	while (1) {
 		unsigned int d = pad_down_wait();
 		SceTouchData td;
@@ -1330,7 +2043,7 @@ static int choice_box(const char *l1, const char *l2, const char *opt1, const ch
 typedef struct { int x, y, w, h, code; } Key;
 enum { K_SHIFT = -1, K_SPACE = -2, K_DEL = -3, K_SYM = -4, K_GO = -5, K_CLEAR = -6 };
 
-static unsigned int mix_col(unsigned int a, unsigned int b, int t) // blend a -> b, t = 0..256
+static unsigned int mix_col(unsigned int a, unsigned int b, int t)
 {
 	int r = ((int)(a & 0xFF) * (256 - t) + (int)(b & 0xFF) * t) >> 8;
 	int g = ((int)((a >> 8) & 0xFF) * (256 - t) + (int)((b >> 8) & 0xFF) * t) >> 8;
@@ -1338,7 +2051,6 @@ static unsigned int mix_col(unsigned int a, unsigned int b, int t) // blend a ->
 	return RGBA8(r, g, bl, 255);
 }
 
-// Shift arrow: outline, or solid while shift is armed.
 static void osk_icon_shift(int cx, int cy, int filled, unsigned int c)
 {
 	const int px[7] = {0, -12, -5, -5, 5, 5, 12}, py[7] = {-12, 0, 0, 10, 10, 0, 0};
@@ -1355,7 +2067,6 @@ static void osk_icon_shift(int cx, int cy, int filled, unsigned int c)
 	}
 }
 
-// Backspace: left-pointing tag with an x.
 static void osk_icon_backspace(int cx, int cy, unsigned int c)
 {
 	const int px[5] = {-14, -6, 13, 13, -6}, py[5] = {0, -9, -9, 9, 9};
@@ -1367,7 +2078,6 @@ static void osk_icon_backspace(int cx, int cy, unsigned int c)
 	draw_thick_seg((float)(cx + 6), (float)(cy - 4), (float)(cx - 2), (float)(cy + 4), 2.0f, c);
 }
 
-// The action key / Start button is named after what it does for the prompt that opened the keyboard.
 static const char *osk_action_label(const char *title)
 {
 	if (!title) return "Done";
@@ -1378,8 +2088,6 @@ static const char *osk_action_label(const char *title)
 	return "Done";
 }
 
-// Same 5-row layout as the iOS search keyboard: digits, qwerty, asdf (inset), shift + zxcvbnm + delete, ?123 + space + action.
-// Key positions never change between layers, so the controller highlight stays put when switching.
 static int osk_build(Key *keys, int layer)
 {
 	static const char *L0[3] = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
@@ -1409,7 +2117,7 @@ static int osk_input(const char *title, const char *init, char *out, int outsz)
 	static const char *shifted = "!@#$%^&*()";
 	char buf[256];
 	snprintf(buf, sizeof buf, "%s", init);
-	int len = strlen(buf), shift = 0, sel = 11, wasTouch = 1 /* needs a fresh tap */, maxlen = (outsz < 200 ? outsz : 200) - 2;
+	int len = strlen(buf), shift = 0, sel = 11, wasTouch = 1 , maxlen = (outsz < 200 ? outsz : 200) - 2;
 	SceCtrlData prev; memset(&prev, 0, sizeof prev);
 	int result = -1;
 	while (result < 0) {
@@ -1481,7 +2189,6 @@ static int osk_input(const char *title, const char *init, char *out, int outsz)
 		pill_w(SCR_W - 20 - dwBtn, 14, dwBtn, 30, doneL, 0.85f, 0, col_acc(), col_on_acc());
 		pill_w(SCR_W - 20 - dwBtn - 12 - cwBtn, 14, cwBtn, 30, "{O} Cancel", 0.85f, 0, col_surf(), col_fg());
 
-		// text field
 		rrect_outline(20, 62, SCR_W - 40, 76, 14, col_acc(), col_card());
 		char shown[256]; snprintf(shown, sizeof shown, "%s", buf);
 		int off = 0;
@@ -1490,7 +2197,6 @@ static int osk_input(const char *title, const char *init, char *out, int outsz)
 		int cw = twidth(1.2f, shown + off);
 		vita2d_draw_rectangle(46 + cw, 62 + 18, 2, 40, col_acc());
 
-		// keyboard panel + keys, coloured from the active app theme
 		unsigned int panel = g_night ? col_card() : col_border();
 		unsigned int keyL = g_night ? col_pill() : col_card();
 		unsigned int keyS = g_night ? col_surf() : mix_col(col_border(), col_dim(), 96);
@@ -1527,14 +2233,14 @@ static int osk_input(const char *title, const char *init, char *out, int outsz)
 		draw_hint(24, SCR_H - 9, col_dim(), 0.78f, kh);
 		end_frame();
 	}
-	g_flushInput = 1; // the Cancel / Start press must not leak into the screen underneath
+	g_flushInput = 1;
 	if (result == 1) snprintf(out, outsz, "%s", buf);
 	return result == 1;
 }
 
 static int ime_input(const char *title, const char *init, char *out, int outsz) { return osk_input(title, init, out, outsz); }
 
-// ---------------------------------------------------------------- text utils
+// ---- Text Utils
 static int ci_find(const char *h, const char *needle_lc)
 {
 	int nl = strlen(needle_lc);
@@ -1548,7 +2254,7 @@ static int ci_find(const char *h, const char *needle_lc)
 }
 static void lower_str(char *s) { for (; *s; s++) *s = tolower((unsigned char)*s); }
 
-// ---------------------------------------------------------------- Bible loading
+// ---- Bible Loader
 static void bible_free(Bible *b) { free(b->buf); free(b->v); memset(b, 0, sizeof *b); }
 
 static int bible_load(Bible *b, const Installed *in)
@@ -1667,7 +2373,7 @@ static int set_compare(int idx)
 	return 1;
 }
 
-// ---------------------------------------------------------------- reader layout & tokens
+// ---- Reader Layout
 static Word *g_words; static int g_nwords, g_capWords;
 static int *g_lineWs, *g_lineWn, g_capLW;
 
@@ -1690,7 +2396,7 @@ static int push_line(const char *s, int len, int verse, int vown, int style)
 		g_lineWn = realloc(g_lineWn, sizeof(int) * g_capLW);
 	}
 	int li = g_nlines++;
-	g_lines[li] = (Line){s, len, verse, vown, style};
+	g_lines[li] = (Line){s, len, verse, vown, style, 0, 0};
 	g_lineWs[li] = g_nwords;
 	g_lineWn[li] = 0;
 	return li;
@@ -1721,6 +2427,53 @@ static float cmp_scale(float scale)
 	return s2 < 0.6f ? 0.6f : s2;
 }
 
+static int is_break_script_cp(unsigned int cp)
+{
+	return (cp >= 0x3000 && cp <= 0x9FFF) || (cp >= 0xF900 && cp <= 0xFAFF) ||
+	       (cp >= 0xFF00 && cp <= 0xFFEF) || (cp >= 0x0E00 && cp <= 0x0E7F) ||
+	       (cp >= 0x1000 && cp <= 0x109F) || (cp >= 0x1780 && cp <= 0x17FF);
+}
+
+static int is_cjk_no_start_punct(unsigned int cp)
+{
+	switch (cp) {
+		case 0x3001: case 0x3002: case 0x3009: case 0x300B: case 0x300D: case 0x300F:
+		case 0x3011: case 0x3015: case 0xFF01: case 0xFF09: case 0xFF0C: case 0xFF0E:
+		case 0xFF1A: case 0xFF1B: case 0xFF1F: case 0xFF3D: case 0xFF5D:
+		case 0x2019: case 0x201D:
+		case '.': case ',': case '!': case '?': case ':': case ';': case ')':
+			return 1;
+		default: return 0;
+	}
+}
+
+static int next_wrap_tok(const char *s, int *outIsBreakScript)
+{
+	if (!s || !*s) { *outIsBreakScript = 0; return 0; }
+	unsigned int cp = 0;
+	int step = utf8_decode_one(s, &cp);
+	if (is_break_script_cp(cp)) {
+		int len = step;
+		while (s[len] && len < 64) {
+			unsigned int ncp = 0;
+			int nstep = utf8_decode_one(s + len, &ncp);
+			if (is_combining_mark(ncp) || is_cjk_no_start_punct(ncp)) len += nstep;
+			else break;
+		}
+		*outIsBreakScript = 1;
+		return len;
+	}
+	int len = step;
+	while (s[len] && s[len] != ' ') {
+		unsigned int ncp = 0;
+		int nstep = utf8_decode_one(s + len, &ncp);
+		if (is_break_script_cp(ncp)) break;
+		len += nstep;
+	}
+	*outIsBreakScript = 0;
+	return len;
+}
+
 static void wrap_tokens(const char *p, int verse, int style, float scale, int maxw, int *curLine, int *curX, int newLineStart, int addSup)
 {
 	char buf[512];
@@ -1736,9 +2489,8 @@ static void wrap_tokens(const char *p, int verse, int style, float scale, int ma
 
 	const char *s = p;
 	while (*s == ' ') s++;
-	const char *firstEnd = s;
-	while (*firstEnd && *firstEnd != ' ') firstEnd++;
-	int firstLen = (int)(firstEnd - s);
+	int firstIsBrk = 0;
+	int firstLen = next_wrap_tok(s, &firstIsBrk);
 	if (firstLen > (int)sizeof(buf) - 1) firstLen = sizeof(buf) - 1;
 	memcpy(buf, s, firstLen); buf[firstLen] = 0;
 	int w0 = firstLen > 0 ? twidth_serif(useScale, buf, g_bold) : 0;
@@ -1774,10 +2526,11 @@ static void wrap_tokens(const char *p, int verse, int style, float scale, int ma
 	}
 
 	if (!*s && !addSup) return;
+	int wantSpace = 0;
 	while (*s) {
-		const char *q = s;
-		while (*q && *q != ' ') q++;
-		int len = (int)(q - s);
+		int isBrk = 0;
+		int len = next_wrap_tok(s, &isBrk);
+		if (len <= 0) break;
 		while (len > 0) {
 			int chunk = len > (int)sizeof(buf) - 1 ? (int)sizeof(buf) - 1 : len;
 			memcpy(buf, s, chunk); buf[chunk] = 0;
@@ -1790,20 +2543,33 @@ static void wrap_tokens(const char *p, int verse, int style, float scale, int ma
 					ww = twidth_serif(useScale, buf, g_bold);
 				}
 			}
-			int gap = (!afterSup && *curX > 0) ? spW : 0;
+			int gap = (!afterSup && *curX > 0 && wantSpace) ? spW : 0;
 			if (*curX > 0 && *curX + gap + ww > maxw) {
 				*curLine = push_line("", 0, 0, verse, style);
 				*curX = 0;
 				gap = 0;
 			}
 			*curX += gap;
-			push_word(*curLine, s, chunk, verse, *curX, ww, 0, style);
+			int merged = 0;
+			if (isBrk && gap == 0 && g_nwords > 0) {
+				Word *pw = &g_words[g_nwords - 1];
+				if (pw->line == *curLine && pw->verse == verse && pw->sup == 0 &&
+				    pw->style == style && pw->s + pw->len == s && pw->len + chunk < 480) {
+					pw->len += chunk;
+					pw->w += ww;
+					merged = 1;
+				}
+			}
+			if (!merged) push_word(*curLine, s, chunk, verse, *curX, ww, 0, style);
 			*curX += ww;
 			afterSup = 0;
+			wantSpace = 0;
 			s += chunk;
 			len -= chunk;
 		}
-		while (*s == ' ') s++;
+		int hadSp = 0;
+		while (*s == ' ') { s++; hadSp = 1; }
+		wantSpace = hadSp;
 	}
 	if (style == 1) {
 		if (*curX > 0 && *curX + spW + brkW > maxw) {
@@ -1817,15 +2583,15 @@ static void wrap_tokens(const char *p, int verse, int style, float scale, int ma
 	}
 }
 
-static char g_chapTitle[64];
+static char g_chapTitle[96];
 
 typedef struct {
 	int b, c, prim, cmp, layout, size, bold, nlines, capLines, nwords, capWords, capLW;
-	char title[64];
+	char title[96];
 	Line *lines; Word *words; int *lineWs, *lineWn;
 } ChapCache;
 static ChapCache g_pre[2];
-static int g_wb, g_wc; // chapter currently held in g_lines
+static int g_wb, g_wc;
 
 static int adj_chap(int dir, int *ob, int *oc)
 {
@@ -1861,7 +2627,7 @@ static void wrap_one(int b, int c)
 	int maxw = text_w();
 	g_nlines = 0;
 	g_nwords = 0;
-	snprintf(g_chapTitle, sizeof g_chapTitle, "%s %d", BOOKS[b - 1], c);
+	snprintf(g_chapTitle, sizeof g_chapTitle, "%s %d", book_name(b), c);
 	{ int tl = push_line(g_chapTitle, strlen(g_chapTitle), 0, 0, 2); g_lines[tl].tb = (short)b; g_lines[tl].tc = (short)c; }
 	push_line("", 0, 0, 1, 3);
 	g_wb = b; g_wc = c;
@@ -1892,6 +2658,20 @@ static void wrap_one(int b, int c)
 			paraVerses++;
 			paraChars += strlen(v->t);
 			prevEnd = ends_sentence(v->t);
+		}
+	}
+	for (int li = 2; li < g_nlines; li++) {
+		int ws = g_lineWs[li], wn = g_lineWn[li], isRtl = 0;
+		for (int k = 0; k < wn; k++) {
+			if (!g_words[ws + k].sup && has_rtl_utf8_n(g_words[ws + k].s, g_words[ws + k].len)) {
+				isRtl = 1;
+				break;
+			}
+		}
+		if (isRtl) {
+			for (int k = 0; k < wn; k++) {
+				g_words[ws + k].x = maxw - (g_words[ws + k].x + g_words[ws + k].w);
+			}
 		}
 	}
 }
@@ -1926,10 +2706,10 @@ static void wrap_chapter(void)
 		swap_cache(&g_pre[hit]);
 		g_wb = g_book; g_wc = g_chap;
 		if (keep) {
-			// the chapter we just left is still wrapped: keep it as the neighbour on the opposite side
+
 			ChapCache *o = &g_pre[hit];
 			o->b = ob; o->c = oc; o->prim = g_prim; o->cmp = g_cmp; o->layout = g_layout; o->size = g_sizeIdx; o->bold = g_bold;
-			snprintf(o->title, sizeof o->title, "%s %d", BOOKS[ob - 1], oc);
+			snprintf(o->title, sizeof o->title, "%s %d", book_name(ob), oc);
 			ChapCache t = g_pre[0]; g_pre[0] = g_pre[1]; g_pre[1] = t;
 		} else g_pre[hit].nlines = 0;
 	}
@@ -1985,9 +2765,7 @@ static void clamp_scroll(void)
 static int npages(void) { int N = lpp(), p = (g_nlines + N - 1) / N; return p < 1 ? 1 : p; }
 static int page_step(void) { return g_layout == 2 ? 2 : 1; }
 static int eoff(void) { return g_layout == 2 ? (g_off & 1) : 0; }
-// book layout: chapters run on without a gap. A chapter's pages occupy consecutive slots (page + g_off); even slots are left pages.
-// g_page is the page index shown on the LEFT of the visible spread: it is -1 when the left slot belongs to the previous chapter,
-// and np - 1 + (the right slot belongs to the next chapter) on the last spread.
+
 static int first_spread(void) { return g_layout == 2 ? -eoff() : 0; }
 static int last_spread(void) { int np = npages(); return ((np - 1 + eoff()) & 1) == 0 ? np - 1 : np - 2; }
 static int sep_page(void) { return g_layout == 2 ? last_spread() : (npages() - 1); }
@@ -2017,7 +2795,7 @@ static int is_mark_range(char kind, int b, int c, int v1, int v2)
 static void toggle_mark(char kind, int b, int c, int v)
 {
 	int m = is_mark(kind, b, c, v);
-	if (kind == 'H' && m) { // cycle colour, then remove
+	if (kind == 'H' && m) {
 		if (++g_marks[m - 1].col <= 4) { save_all(); return; }
 		g_marks[m - 1] = g_marks[--g_nmarks];
 		save_all();
@@ -2102,12 +2880,12 @@ static void goto_cur_page(void)
 	if (g_layout == 2 && ((g_page + eoff()) & 1)) g_page--;
 	clamp_page();
 }
-// after a page flip: going forward the highlight lands on the left page, going back on the right page
+
 static void set_cur_for_arrival(int dir)
 {
 	int p = g_page;
 	if (g_layout == 2) {
-		// the verse goes on the page of this chapter: the left one going forward, the right one going back
+
 		if (dir < 0 && g_page + 1 < npages()) p = g_page + 1;
 		if (p < 0) p = 0;
 		if (p >= npages()) p = npages() - 1;
@@ -2126,7 +2904,7 @@ static int line_has_verse(int li, int v)
 	if (g_lineWn) for (int k = 0; k < g_lineWn[li]; k++) if (g_words[g_lineWs[li] + k].verse == v) return 1;
 	return g_lines[li].vown == v;
 }
-// which page of the visible spread holds verse v: 0 = left, 1 = right, -1 = not on screen
+
 static int verse_side(int v)
 {
 	int N = lpp();
@@ -2141,7 +2919,7 @@ static int verse_side(int v)
 	}
 	return -1;
 }
-// verse at the same height on the other page (nearest different verse), 0 if that page has none
+
 static int verse_on_other_page(int fromCol, int toCol)
 {
 	int N = lpp(), pf = g_page + fromCol, pt = g_page + toCol, r0 = 0;
@@ -2237,7 +3015,6 @@ static void move_verse(int dir)
 	ensure_visible();
 }
 
-// re-wrap after the layout, text size or version changed, keeping the current verse in view
 static void relayout(void)
 {
 	if (g_layout != 2) g_off = 0;
@@ -2268,11 +3045,11 @@ static void open_chapter_ex(int b, int c, int verse, int lastPage)
 }
 static void open_chapter(int b, int c, int verse) { open_chapter_ex(b, c, verse, 0); }
 
-// ---- page flip animation
-static int g_animActive, g_animT, g_animFrames = 32, g_animDir, g_animCommit, g_animChapJump;
+// ---- Page Flip
+static int g_animT, g_animFrames = 32, g_animDir, g_animCommit, g_animChapJump;
 static float g_animFrom, g_animTo, g_swipeVel = 0.0f;
 #define ANIM_FRAMES 32
-// which chapter owns the page in this column of the visible spread: -1 previous chapter, +1 next chapter, 0 this chapter (or nothing)
+
 static int col_owner(int col)
 {
 	if (g_layout != 2 || col < 0 || col > 1) return 0;
@@ -2281,7 +3058,7 @@ static int col_owner(int col)
 	if (pg >= npages()) return adj_chap(1, &ab, &ac) ? 1 : 0;
 	return 0;
 }
-// move into the neighbouring chapter. The spread stays exactly where it is on screen; only the slot numbering changes.
+
 static int step_chapter(int dir)
 {
 	int nb, nc;
@@ -2308,7 +3085,7 @@ static int verse_near_row(int pg, int r0)
 	for (int r = r0 - 1; r >= 0; r--) { int v = line_first_verse(pg * N + r); if (v > 0) return v; }
 	return 0;
 }
-// the other page of the spread belongs to the neighbouring chapter: make that chapter current and put the highlight at the same height
+
 static int cross_to_col(int toCol, int fromRow)
 {
 	int o = col_owner(toCol);
@@ -2318,7 +3095,7 @@ static int cross_to_col(int toCol, int fromRow)
 	g_cur = v;
 	return 1;
 }
-// a touch landed on a page that belongs to the neighbouring chapter: that chapter becomes current first
+
 static void claim_col_at(int px, int py)
 {
 	if (g_layout != 2 || py < HEADER_H || py > SCR_H - FOOTER_H) return;
@@ -2327,8 +3104,6 @@ static void claim_col_at(int px, int py)
 	if (step_chapter(o)) { int v = page_first_verse(g_page + c < 0 ? 0 : g_page + c); if (v > 0) g_cur = v; }
 }
 
-// flip the book (or the single page) by one step. In book layout chapters run on: the next chapter starts in the very next slot,
-// so a flip can pass through short chapters and lands wherever the spread falls.
 static void commit_flip(int dir)
 {
 	g_verseBar = 0;
@@ -2349,7 +3124,7 @@ static void commit_flip(int dir)
 			} else break;
 		}
 		if (!ok) {
-			// start / end of the Bible: nothing to flip to, stay exactly where we were
+
 			if (moved) { g_book = ob; g_chap = oc; wrap_chapter(); }
 			g_off = ooff; g_page = opage;
 			return;
@@ -2370,7 +3145,7 @@ static void commit_flip(int dir)
 		set_cur_for_arrival(dir);
 	}
 }
-// L / R triggers: open the neighbouring chapter at its start. In book layout it begins in the slot after the previous chapter's last page.
+
 static void open_adjacent(int dir)
 {
 	int nb, nc;
@@ -2391,10 +3166,6 @@ static void start_anim_ex(float from, float to, int dir, int commit, int frames)
 	if (frames > 48) frames = 48;
 	g_animActive = 1; g_animT = 0; g_animFrames = frames;
 	g_animFrom = from; g_animTo = to; g_animDir = dir; g_animCommit = commit;
-}
-static void start_anim(float from, float to, int dir, int commit)
-{
-	start_anim_ex(from, to, dir, commit, ANIM_FRAMES);
 }
 static void anim_finish_now(void)
 {
@@ -2436,7 +3207,7 @@ static void anim_step(void)
 	if (g_animT >= g_animFrames) anim_finish_now();
 }
 
-// ---- positions, hit-testing and selection
+// ---- Hit Testing & Selection
 static int line_pos(int li, int *tx, int *ytop)
 {
 	if (g_layout == 0) {
@@ -2525,18 +3296,18 @@ static int handle_pos(int which, int *hx, int *hy)
 	return 1;
 }
 
-static int g_noteShow = 0; // verse whose note is currently shown in the reader (0 = none)
+static int g_noteShow = 0;
 static void note_edit_at(int b, int c, int v)
 {
 	char title[80], init[200] = "", out[200];
-	snprintf(title, sizeof title, "Note: %s %d:%d", BOOKS[b - 1], c, v);
+	snprintf(title, sizeof title, "Note: %s %d:%d", book_name(b), c, v);
 	int ni = note_find(b, c, v);
 	if (ni >= 0) snprintf(init, sizeof init, "%s", g_notes[ni].t);
 	if (osk_input(title, init, out, sizeof out)) { note_set(b, c, v, out); toast(out[0] ? "Note saved" : "Note removed"); }
 }
 static void note_verse(int v)
 {
-	if (note_find(g_book, g_chap, v) >= 0) g_noteShow = v; // existing note: show it first, edit from there
+	if (note_find(g_book, g_chap, v) >= 0) g_noteShow = v;
 	else note_edit_at(g_book, g_chap, v);
 }
 static void sel_note(void)
@@ -2629,14 +3400,14 @@ static int verse_screen_bounds(int v, int *vx0, int *vy0, int *vx1, int *vy1)
 					found = 1; colFound = 1;
 				}
 			}
-			if (colFound) break; // keep toolbar within one page column, never straddling crease
+			if (colFound) break;
 		}
 	}
 	if (found) { *vx0 = x0; *vy0 = y0; *vx1 = x1; *vy1 = y1; }
 	return found;
 }
 
-// ---- drawing
+// ---- Reader Drawing
 static void draw_line_at(int li, int tx, int ytop, int tw)
 {
 	(void)tw;
@@ -2646,11 +3417,11 @@ static void draw_line_at(int li, int tx, int ytop, int tw)
 	int base = ytop + lh - pad;
 	float scale = SIZES[g_sizeIdx];
 	if (l->style == 2) {
-		char up[64];
-		if (l->tb > 0 && l->tb <= 73) snprintf(up, sizeof up, "%s %d", BOOKS[l->tb - 1], l->tc);
-		else { int n0 = l->len > 63 ? 63 : l->len; memcpy(up, l->s, n0); up[n0] = 0; }
+		char up[96];
+		if (l->tb > 0 && l->tb <= 73) snprintf(up, sizeof up, "%s %d", book_name(l->tb), l->tc);
+		else { int n0 = l->len > 95 ? 95 : l->len; memcpy(up, l->s, n0); up[n0] = 0; }
 		int n = (int)strlen(up);
-		for (int i = 0; i < n; i++) up[i] = (char)toupper((unsigned char)up[i]);
+		for (int i = 0; i < n; i++) if ((unsigned char)up[i] < 0x80) up[i] = (char)toupper((unsigned char)up[i]);
 		text_serif(tx, base, col_fg(), scale * 1.38f, up, 1);
 		return;
 	}
@@ -2662,7 +3433,7 @@ static void draw_line_at(int li, int tx, int ytop, int tw)
 	int hlR = hlH / 2;
 
 	int ws = g_lineWs[li], wn = g_lineWn[li];
-	// Pass 1: inline text-marker verse highlights (seamless full-pill spans, transparent reading cursor)
+
 	unsigned int curCol;
 	if (g_inCurlTex) {
 		unsigned int sc0 = col_sel(), bg0 = col_card();
@@ -2679,7 +3450,12 @@ static void draw_line_at(int li, int tx, int ytop, int tw)
 		int vnum = g_words[ws + k].verse;
 		int k1 = k;
 		while (k1 + 1 < wn && g_words[ws + k1 + 1].verse == vnum) k1++;
-		int sx0 = tx + g_words[ws + k].x, sx1 = tx + g_words[ws + k1].x + g_words[ws + k1].w;
+		int sx0 = tx + g_words[ws + k].x, sx1 = sx0 + g_words[ws + k].w;
+		for (int m = k + 1; m <= k1; m++) {
+			int wx0 = tx + g_words[ws + m].x, wx1 = wx0 + g_words[ws + m].w;
+			if (wx0 < sx0) sx0 = wx0;
+			if (wx1 > sx1) sx1 = wx1;
+		}
 		int hc = hl_col(g_book, g_chap, vnum);
 		int isCur = (vnum == g_cur && !g_selActive);
 		if (hc) {
@@ -2691,7 +3467,6 @@ static void draw_line_at(int li, int tx, int ytop, int tw)
 		k = k1 + 1;
 	}
 
-	// Pass 2: word selection highlight (seamless full-pill merged spans)
 	if (g_selActive && g_selA < g_nwords && g_selB < g_nwords) {
 		int lo, hi;
 		sel_norm(&lo, &hi);
@@ -2702,13 +3477,17 @@ static void draw_line_at(int li, int tx, int ytop, int tw)
 			if (w < lo || w > hi) { j++; continue; }
 			int j1 = j;
 			while (j1 + 1 < wn && (ws + j1 + 1) <= hi) j1++;
-			int ux0 = tx + g_words[ws + j].x, ux1 = tx + g_words[ws + j1].x + g_words[ws + j1].w;
+			int ux0 = tx + g_words[ws + j].x, ux1 = ux0 + g_words[ws + j].w;
+			for (int m = j + 1; m <= j1; m++) {
+				int wx0 = tx + g_words[ws + m].x, wx1 = wx0 + g_words[ws + m].w;
+				if (wx0 < ux0) ux0 = wx0;
+				if (wx1 > ux1) ux1 = wx1;
+			}
 			rrect(ux0 - g_hlPad, hlY, (ux1 - ux0) + 2 * g_hlPad, hlH, hlR, sc);
 			j = j1 + 1;
 		}
 	}
 
-	// Pass 3: superscript numbers (Sans), version 2 corner brackets, & scripture words (Serif)
 	float scale2 = cmp_scale(scale);
 	float supScale = scale * 0.62f;
 	if (supScale < 0.58f) supScale = 0.58f;
@@ -2727,11 +3506,11 @@ static void draw_line_at(int li, int tx, int ytop, int tw)
 			int topY = base - (int)(px2 * 0.78f + 0.5f);
 			int botY = base + (int)(px2 * 0.14f + 0.5f);
 			if (w->sup == 2) {
-				// Opening corner bracket 「
+
 				vita2d_draw_rectangle(bx, topY, arm, th, alt);
 				vita2d_draw_rectangle(bx, topY, th, arm + 2, alt);
 			} else {
-				// Closing corner bracket 」
+
 				vita2d_draw_rectangle(bx + bw - arm, botY - th, arm, th, alt);
 				vita2d_draw_rectangle(bx + bw - th, botY - arm - 2, th, arm + 2, alt);
 			}
@@ -2764,17 +3543,16 @@ static void draw_line_at(int li, int tx, int ytop, int tw)
 static void adjacent_chapter_label(int dir, char *out, int sz)
 {
 	if (dir > 0) {
-		if (g_chap < g_bib[0].nCh[g_book]) snprintf(out, sz, "%s %d", BOOKS[g_book - 1], g_chap + 1);
-		else if (g_book < 73 && g_bib[0].nCh[g_book + 1]) snprintf(out, sz, "%s 1", BOOKS[g_book]);
+		if (g_chap < g_bib[0].nCh[g_book]) snprintf(out, sz, "%s %d", book_name(g_book), g_chap + 1);
+		else if (g_book < 73 && g_bib[0].nCh[g_book + 1]) snprintf(out, sz, "%s 1", book_name(g_book + 1));
 		else snprintf(out, sz, "End of Bible");
 	} else {
-		if (g_chap > 1) snprintf(out, sz, "%s %d", BOOKS[g_book - 1], g_chap - 1);
-		else if (g_book > 1 && g_bib[0].nCh[g_book - 1]) snprintf(out, sz, "%s %d", BOOKS[g_book - 2], g_bib[0].nCh[g_book - 1]);
+		if (g_chap > 1) snprintf(out, sz, "%s %d", book_name(g_book), g_chap - 1);
+		else if (g_book > 1 && g_bib[0].nCh[g_book - 1]) snprintf(out, sz, "%s %d", book_name(g_book - 1), g_bib[0].nCh[g_book - 1]);
 		else snprintf(out, sz, "Beginning");
 	}
 }
 
-// draw one page of a neighbouring chapter (read-only: no cursor, selection or toolbar), using the pre-wrapped copy
 static void draw_foreign_page(ChapCache *cc, int ab, int ac, int dir, int pageIdx, int colSlot)
 {
 	int N = lpp(), lh = line_h();
@@ -2805,7 +3583,7 @@ static void draw_page_slot(int pageIdx, int colSlot)
 				if (cache_ok(cc, ab, ac)) draw_foreign_page(cc, ab, ac, dir, pageIdx, colSlot);
 				return;
 			}
-			if (pageIdx != npages()) return; // before the first chapter / past the end: blank paper
+			if (pageIdx != npages()) return;
 		}
 		int cx = g_layout == 2 ? (colSlot == 0 ? 42 : SCR_W / 2 + 26) : 64;
 		int cw = g_layout == 2 ? SCR_W / 2 - 68 : SCR_W - 128;
@@ -2830,7 +3608,7 @@ static void draw_spread(int page, int xoff)
 	if (g_layout == 2) vita2d_draw_rectangle(SCR_W / 2 - 1 + xoff, HEADER_H + 10, 2, (int)view_h() - 50, col_crease());
 }
 
-static vita2d_texture *g_curlTex[2], *g_blankTex;
+static vita2d_texture *g_curlTex[2], *g_curlBgTex, *g_blankTex;
 static int g_blankNight = -1, g_blankTheme = -1;
 static int g_curlCachedPage = -999, g_curlCachedDir = 0, g_curlCachedNight = -1, g_curlCachedTheme = -1, g_curlCachedLayout = -1;
 static int g_curlCachedBook = -1, g_curlCachedChap = -1, g_curlCachedSize = -1, g_curlCachedBold = -1, g_curlCachedCur = -1, g_curlCachedPrim = -1, g_curlCachedCmp = -1, g_curlCachedJump = -1;
@@ -2849,6 +3627,7 @@ static void ensure_blank_tex(unsigned int bg)
 	vita2d_clear_screen();
 	rrect(rx, ry, rw, rh, 18, bg);
 	vita2d_end_drawing();
+	vita2d_wait_rendering_done();
 	vita2d_set_clear_color(0xFF000000);
 	g_blankNight = g_night; g_blankTheme = g_theme;
 }
@@ -2929,6 +3708,45 @@ static int jump_dest_base(int dir)
 	return -destOff;
 }
 
+static void render_curl_bg_to_tex(vita2d_texture *tex, int dir, int haveAdj, int ab, int ac, unsigned int bg)
+{
+	if (!tex) return;
+	int rx = 8, ry = HEADER_H + 2, rw = SCR_W - 16, rh = SCR_H - HEADER_H - FOOTER_H - 32, mid = SCR_W / 2;
+	vita2d_set_clear_color(0x00000000);
+	vita2d_start_drawing_advanced(tex, 0);
+	vita2d_disable_clipping();
+	vita2d_clear_screen();
+	rrect(rx, ry, rw, rh, 18, bg);
+	g_inCurlTex = 1;
+	vita2d_enable_clipping();
+	if (g_layout == 2) {
+		int nextBase = g_page + dir * 2;
+		int dBase = (g_animChapJump && haveAdj) ? jump_dest_base(dir) : 0;
+		vita2d_set_clip_rectangle(rx, ry, mid, ry + rh);
+		if (g_animChapJump && dir < 0 && haveAdj) draw_jump_dest_page(dir, ab, ac, dBase, 0);
+		else draw_page_slot(dir > 0 ? g_page : nextBase, 0);
+		vita2d_set_clip_rectangle(mid, ry, rx + rw, ry + rh);
+		if (g_animChapJump && dir > 0 && haveAdj) draw_jump_dest_page(dir, ab, ac, dBase + 1, 1);
+		else draw_page_slot(dir > 0 ? nextBase + 1 : g_page + 1, 1);
+		vita2d_set_clip_rectangle(rx, ry, rx + rw, ry + rh);
+		vita2d_draw_rectangle(mid - 1, HEADER_H + 10, 2, rh - 18, col_crease());
+	} else {
+		vita2d_set_clip_rectangle(rx, ry, rx + rw, ry + rh);
+		if (dir > 0 && haveAdj) {
+			int sb = g_book, sc = g_chap, scur = g_cur;
+			swap_cache(&g_pre[1]); g_book = ab; g_chap = ac; g_cur = -1;
+			draw_page_slot(0, 0);
+			swap_cache(&g_pre[1]); g_book = sb; g_chap = sc; g_cur = scur;
+		} else {
+			draw_page_slot(dir > 0 ? g_page + 1 : g_page, 0);
+		}
+	}
+	g_inCurlTex = 0;
+	vita2d_disable_clipping();
+	vita2d_end_drawing();
+	vita2d_set_clear_color(0xFF000000);
+}
+
 static void prepare_curl_textures(void)
 {
 	int dir = g_dragX < 0 ? 1 : -1;
@@ -2940,6 +3758,10 @@ static void prepare_curl_textures(void)
 			if (g_curlTex[i]) vita2d_texture_set_filters(g_curlTex[i], SCE_GXM_TEXTURE_FILTER_LINEAR, SCE_GXM_TEXTURE_FILTER_LINEAR);
 		}
 	}
+	if (!g_curlBgTex) {
+		g_curlBgTex = vita2d_create_empty_texture_rendertarget(SCR_W, SCR_H, SCE_GXM_TEXTURE_FORMAT_A8B8G8R8);
+		if (g_curlBgTex) vita2d_texture_set_filters(g_curlBgTex, SCE_GXM_TEXTURE_FILTER_LINEAR, SCE_GXM_TEXTURE_FILTER_LINEAR);
+	}
 	if (!g_curlTex[0] || !g_curlTex[1]) return;
 	if (g_curlCachedPage == g_page && g_curlCachedDir == dir && g_curlCachedNight == g_night && g_curlCachedTheme == g_theme &&
 		g_curlCachedLayout == g_layout && g_curlCachedBook == g_book && g_curlCachedChap == g_chap &&
@@ -2948,6 +3770,7 @@ static void prepare_curl_textures(void)
 	int leavingSep = g_animChapJump || (dir > 0 && g_page >= sep_page()) || (dir < 0 && g_page - page_step() < 0);
 	int ab = 0, ac = 0, slot = dir > 0 ? 1 : 0;
 	int haveAdj = leavingSep && adj_chap(dir, &ab, &ac) && cache_ok(&g_pre[slot], ab, ac);
+	render_curl_bg_to_tex(g_curlBgTex, dir, haveAdj, ab, ac, paper);
 	if (g_layout == 2) {
 		render_page_to_tex(g_curlTex[0], dir > 0 ? g_page + 1 : g_page, dir > 0 ? 1 : 0, paper);
 		if (g_animChapJump && haveAdj) {
@@ -2958,7 +3781,7 @@ static void prepare_curl_textures(void)
 			render_page_to_tex(g_curlTex[1], dir > 0 ? nextBase : nextBase + 1, dir > 0 ? 0 : 1, paper);
 		}
 	} else {
-		/* one page: [0] = peeling (front) page, back is empty paper (g_blankTex) */
+
 		if (dir > 0) {
 			render_page_to_tex(g_curlTex[0], g_page, 0, paper);
 		} else {
@@ -2975,18 +3798,18 @@ static void prepare_curl_textures(void)
 			}
 		}
 	}
+	vita2d_wait_rendering_done();
 	g_curlCachedPage = g_page; g_curlCachedDir = dir; g_curlCachedNight = g_night; g_curlCachedTheme = g_theme;
 	g_curlCachedLayout = g_layout; g_curlCachedBook = g_book; g_curlCachedChap = g_chap;
 	g_curlCachedSize = g_sizeIdx; g_curlCachedBold = g_bold; g_curlCachedCur = g_cur;
 	g_curlCachedPrim = g_prim; g_curlCachedCmp = g_cmp; g_curlCachedJump = g_animChapJump;
 }
 
-// ===== cylindrical page curl: exact port of HolyBible.cs CurlClip/CurlEmit/BuildCurlPolys =====
 typedef struct { float x, y; } cpt;
 typedef struct { float nx, ny, travel, radius, w, h; } curl_fold;
 typedef struct { cpt src[10], dst[10]; int n, back; float normal; } curl_poly;
 #define CURL_MAXPOLY 40
-#define CURL_BANDS 24
+#define CURL_BANDS 16
 #define CURL_PI 3.14159265358979f
 
 static float curl_dist(const curl_fold *f, float px, float py)
@@ -2994,7 +3817,6 @@ static float curl_dist(const curl_fold *f, float px, float py)
 	return f->nx * (px - f->w) + f->ny * (py - f->h) + f->travel * 0.5f;
 }
 
-// Sutherland-Hodgman against the line dist==boundary; keeps dist>=boundary if above else dist<=boundary
 static int curl_clip(const cpt *in, int nin, const curl_fold *f, float boundary, int above, cpt *out)
 {
 	int nout = 0;
@@ -3006,13 +3828,13 @@ static int curl_clip(const cpt *in, int nin, const curl_fold *f, float boundary,
 		cpt cur = in[i];
 		float curD = curl_dist(f, cur.x, cur.y) - boundary;
 		int curIn = above ? (curD >= 0.0f) : (curD <= 0.0f);
-		if (curIn != prevIn) {
+		if (curIn != prevIn && nout < 10) {
 			float t = prevD / (prevD - curD);
 			out[nout].x = prev.x + (cur.x - prev.x) * t;
 			out[nout].y = prev.y + (cur.y - prev.y) * t;
 			nout++;
 		}
-		if (curIn) out[nout++] = cur;
+		if (curIn && nout < 10) out[nout++] = cur;
 		prev = cur; prevD = curD; prevIn = curIn;
 	}
 	return nout;
@@ -3052,7 +3874,6 @@ static void curl_emit(curl_poly *list, int *count, const cpt *poly, int n, const
 	cp->n = n; cp->back = back; cp->normal = nSum / (float)n;
 }
 
-// Inline hard-float trig/sqrt so curl_build never depends on external libm ABI
 static float curl_sinf(float x)
 {
 	float s = 1.0f;
@@ -3071,7 +3892,6 @@ static float curl_sqrtf(float x)
 	return g;
 }
 
-// w,h = size of ONE page leaf; progress 0..1; forward=1 => leaf peels from the right edge (next page)
 static int curl_build(curl_poly *list, float w, float h, float progress, int forward, float xOff, float yOff)
 {
 	int count = 0;
@@ -3104,8 +3924,6 @@ static int curl_build(curl_poly *list, float w, float h, float progress, int for
 	return count;
 }
 
-// Draw one set of curl polygons. All !back polys sample frontTex first, then all back polys sample backTex (same order as the exe).
-// frontX/backX = SCREEN x where that leaf texture's page area starts (rx or mid); texY = ry (= HEADER_H + 2).
 static void curl_draw(const curl_poly *list, int count, vita2d_texture *frontTex, float frontX,
 	vita2d_texture *backTex, float backX, float texY)
 {
@@ -3116,9 +3934,9 @@ static void curl_draw(const curl_poly *list, int count, vita2d_texture *frontTex
 		float tw = (float)vita2d_texture_get_width(tex), th = (float)vita2d_texture_get_height(tex);
 		for (int i = 0; i < count; i++) {
 			const curl_poly *p = &list[i];
-			if (p->back != pass) continue;
+			if (p->back != pass || p->n < 3) continue;
 			vita2d_texture_vertex *v = (vita2d_texture_vertex *)vita2d_pool_memalign(
-				p->n * sizeof(vita2d_texture_vertex), sizeof(vita2d_texture_vertex));
+				p->n * sizeof(vita2d_texture_vertex), 16);
 			if (!v) return;
 			for (int k = 0; k < p->n; k++) {
 				v[k].x = p->dst[k].x; v[k].y = p->dst[k].y; v[k].z = 0.5f;
@@ -3128,8 +3946,6 @@ static void curl_draw(const curl_poly *list, int count, vita2d_texture *frontTex
 			float shade = 1.0f - fabsf(p->normal);
 			if (shade < 0.0f) shade = 0.0f;
 			int lum = (shade > 0.04f) ? 255 - (int)(90.0f * shade) : 255;
-			if (g_blankTex && tex != g_blankTex)
-				vita2d_draw_array_textured(g_blankTex, SCE_GXM_PRIMITIVE_TRIANGLE_FAN, v, p->n, RGBA8(lum, lum, lum, 255));
 			vita2d_draw_array_textured(tex, SCE_GXM_PRIMITIVE_TRIANGLE_FAN, v, p->n, RGBA8(lum, lum, lum, 255));
 		}
 	}
@@ -3141,35 +3957,16 @@ static void draw_flip(void)
 	int dir = g_dragX < 0 ? 1 : -1;
 	float p = fabsf(g_dragX) / flip_span();
 	if (p > 1.0f) p = 1.0f;
-	int leavingSep = g_animChapJump || (dir > 0 && g_page >= sep_page()) || (dir < 0 && g_page - page_step() < 0);
-	int ab = 0, ac = 0, slot = dir > 0 ? 1 : 0;
-	int haveAdj = leavingSep && adj_chap(dir, &ab, &ac) && cache_ok(&g_pre[slot], ab, ac);
+	vita2d_set_clip_rectangle(rx, ry, rx + rw, ry + rh);
+	if (g_curlBgTex) vita2d_draw_texture(g_curlBgTex, 0, 0);
 	if (g_layout == 2) {
-		int mid = SCR_W / 2, halfW = rw / 2, nextBase = g_page + dir * 2;
-		int dBase = (g_animChapJump && haveAdj) ? jump_dest_base(dir) : 0;
-		vita2d_set_clip_rectangle(rx, ry, mid, ry + rh);
-		if (g_animChapJump && dir < 0 && haveAdj) draw_jump_dest_page(dir, ab, ac, dBase, 0);
-		else draw_page_slot(dir > 0 ? g_page : nextBase, 0);
-		vita2d_set_clip_rectangle(mid, ry, rx + rw, ry + rh);
-		if (g_animChapJump && dir > 0 && haveAdj) draw_jump_dest_page(dir, ab, ac, dBase + 1, 1);
-		else draw_page_slot(dir > 0 ? nextBase + 1 : g_page + 1, 1);
-		vita2d_set_clip_rectangle(rx, ry, rx + rw, ry + rh);
-		vita2d_draw_rectangle(mid - 1, HEADER_H + 10, 2, rh - 18, col_crease());
+		int mid = SCR_W / 2, halfW = rw / 2;
 		curl_poly polys[CURL_MAXPOLY];
 		int npoly = curl_build(polys, (float)halfW, (float)rh, p, dir > 0, dir > 0 ? (float)mid : (float)rx, (float)ry);
 		vita2d_set_clip_rectangle(0, HEADER_H - 10, SCR_W, SCR_H - FOOTER_H);
 		curl_draw(polys, npoly, g_curlTex[0], dir > 0 ? (float)mid : (float)rx,
 			g_curlTex[1], dir > 0 ? (float)rx : (float)mid, (float)ry);
 	} else {
-		vita2d_set_clip_rectangle(rx, ry, rx + rw, ry + rh);
-		if (dir > 0 && haveAdj) {
-			int sb = g_book, sc = g_chap, scur = g_cur;
-			swap_cache(&g_pre[1]); g_book = ab; g_chap = ac; g_cur = -1;
-			draw_page_slot(0, 0);
-			swap_cache(&g_pre[1]); g_book = sb; g_chap = sc; g_cur = scur;
-		} else {
-			draw_page_slot(dir > 0 ? g_page + 1 : g_page, 0);
-		}
 		curl_poly polys[CURL_MAXPOLY];
 		float cp = (dir > 0) ? p : (1.0f - p);
 		int npoly = curl_build(polys, (float)rw, (float)rh, cp, 1, (float)rx, (float)ry);
@@ -3188,7 +3985,7 @@ typedef struct {
 static void get_reader_hdr(ReaderHdr *h, char *bp, int bsz, char *vp, int vsz)
 {
 	char rbuf[64], vbuf[96];
-	snprintf(rbuf, sizeof rbuf, "%s %d", BOOKS[g_book - 1], g_chap);
+	snprintf(rbuf, sizeof rbuf, "%s %d", book_name(g_book), g_chap);
 	trunc_fit(rbuf, 0.82f, 200);
 	snprintf(bp, bsz, "{O} %s", rbuf);
 
@@ -3265,7 +4062,7 @@ static void draw_overlay(void)
 			} else if (i == 3) {
 				draw_toggle(642, y + 9, g_night);
 			} else if (i == 4) {
-				/* action row: label only */
+
 			} else {
 				if (i == 0) snprintf(v, sizeof v, "%s", LAYOUT_NAMES[g_layout]);
 				else snprintf(v, sizeof v, "%d", g_sizeIdx + 1);
@@ -3394,7 +4191,7 @@ static void draw_reader(void)
 	char bp[80], vp[120];
 	ReaderHdr h;
 	get_reader_hdr(&h, bp, sizeof bp, vp, sizeof vp);
-	// Unified Book/Chapter pill (theme primary)
+
 	int bAct = 0;
 	unsigned int bFg = bAct ? col_on_acc() : col_on_pri();
 	rrect_outline(h.bx, h.y, h.bw, h.h, 13, bAct ? 0 : col_border(), bAct ? col_acc() : col_pri());
@@ -3407,23 +4204,19 @@ static void draw_reader(void)
 			text(h.bx + h.bw + 10, text_y_center(h.y, h.h, 0.75f), col_dim(), 0.75f, cm);
 	}
 
-	// Version pill
 	int vAct = (g_ui == 2);
 	rrect_outline(h.vx, h.y, h.vw, h.h, 13, vAct ? 0 : col_border(), vAct ? col_acc() : col_surf());
 	draw_hint(h.vx + 12, text_y_center(h.y, h.h, 0.8f), vAct ? col_on_acc() : col_fg(), 0.8f, vp);
 	draw_arrow_down(h.vx + h.vw - 15, h.y + h.h / 2, vAct ? col_on_acc() : col_fg());
 
-	// Reader settings pill ({M} Aa)
 	pill_w(h.aax, h.y, h.aaw, h.h, "{M} Aa", 0.82f, g_ui == 1 ? 0 : col_border(), g_ui == 1 ? col_acc() : col_surf(), g_ui == 1 ? col_on_acc() : col_fg());
 
-	// Bookmark pill ({X} + icon)
 	int bkm = is_mark('B', g_book, g_chap, g_cur);
 	unsigned int bkFg = bkm ? col_on_acc() : col_fg();
 	rrect_outline(h.bkx, h.y, h.bkw, h.h, 13, bkm ? 0 : col_border(), bkm ? col_acc() : col_surf());
 	draw_ps_btn_col(h.bkx + 15, h.y + h.h / 2, 8, 'X', bkFg);
 	draw_bookmark_icon(h.bkx + 28, h.y + (h.h - 14) / 2, bkm, bkFg);
 
-	// Home soft-UI circle pill
 	rrect_outline(h.hmx, h.y, h.hmw, h.h, 13, col_border(), col_surf());
 	draw_home_icon(h.hmx + h.hmw / 2, h.y + h.h / 2, col_fg(), col_surf());
 
@@ -3435,7 +4228,7 @@ static void draw_reader(void)
 	draw_overlay();
 }
 
-// ---------------------------------------------------------------- persistence
+// ---- Persistence
 static void save_all(void)
 {
 	if (g_loading) return;
@@ -3445,12 +4238,12 @@ static void save_all(void)
 	FILE *f = fopen(STATE_FILE, "w");
 	if (f) {
 		fprintf(f, "%s %d %d %d %d %d %d %s %d %d %d %d %d %d\n", g_prim >= 0 ? g_inst[g_prim].file : "-", g_book, g_chap, g_cur,
-			g_night, g_sizeIdx, g_planIdx, g_cmp >= 0 ? g_inst[g_cmp].file : "-", g_insecure, g_layout, g_bold, g_theme, g_appLang, g_flipSound);
+			g_night, g_sizeIdx, 0, g_cmp >= 0 ? g_inst[g_cmp].file : "-", g_insecure, g_layout, g_bold, g_theme, g_appLang, 0);
 		fclose(f);
 	}
 	f = fopen(DATA_DIR "/settings.txt", "w");
 	if (f) {
-		fprintf(f, "%d %d %d %d %d %d %d %d %d\n", g_night, g_sizeIdx, g_planIdx, g_insecure, g_layout, g_bold, g_theme, g_appLang, g_flipSound);
+		fprintf(f, "%d %d %d %d %d %d %d %d %d\n", g_night, g_sizeIdx, 0, g_insecure, g_layout, g_bold, g_theme, g_appLang, 0);
 		fclose(f);
 	}
 	f = fopen(DATA_DIR "/sessions.txt", "w");
@@ -3532,19 +4325,19 @@ static void load_all(void)
 		fclose(f);
 	}
 	int b = 43, c = 1, cur = 1;
+	int dummy = 0; (void)dummy;
 	f = fopen(STATE_FILE, "r");
 	if (f) {
-		int rd = fscanf(f, "%99s %d %d %d %d %d %d %99s %d %d %d %d %d %d", pf, &b, &c, &cur, &g_night, &g_sizeIdx, &g_planIdx, cf, &g_insecure, &g_layout, &g_bold, &g_theme, &g_appLang, &g_flipSound);
+		int rd = fscanf(f, "%99s %d %d %d %d %d %d %99s %d %d %d %d %d %d", pf, &b, &c, &cur, &g_night, &g_sizeIdx, &dummy, cf, &g_insecure, &g_layout, &g_bold, &g_theme, &g_appLang, &dummy);
 		if (rd < 8) strcpy(pf, "-");
 		if (rd < 13) g_appLang = 0;
-		if (rd < 14) g_flipSound = 1;
 		fclose(f);
 	}
 	f = fopen(DATA_DIR "/settings.txt", "r");
 	if (f) {
 		int a[9];
 		if (fscanf(f, "%d %d %d %d %d %d %d %d %d", &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6], &a[7], &a[8]) == 9) {
-			g_night = a[0]; g_sizeIdx = a[1]; g_planIdx = a[2]; g_insecure = a[3]; g_layout = a[4]; g_bold = a[5]; g_theme = a[6]; g_appLang = a[7]; g_flipSound = a[8];
+			g_night = a[0]; g_sizeIdx = a[1]; g_insecure = a[3]; g_layout = a[4]; g_bold = a[5]; g_theme = a[6]; g_appLang = a[7];
 		}
 		fclose(f);
 	}
@@ -3561,7 +4354,6 @@ static void load_all(void)
 	if (g_layout < 0 || g_layout > 2) g_layout = 2;
 	if (g_theme < 0 || g_theme >= NTHEMES) g_theme = 0;
 	if (g_appLang < 0 || g_appLang >= N_APP_LANGS) g_appLang = 0;
-	g_flipSound = g_flipSound ? 1 : 0;
 	if (b < 1 || b > 73) b = 43;
 	g_book = b; g_chap = c; g_cur = cur;
 	int i = find_installed(pf);
@@ -3606,9 +4398,8 @@ static void load_sources(void)
 	load_sources_file(CUSTOM_SOURCES_FILE);
 }
 
-// ---------------------------------------------------------------- XML -> compact text
-// Reads a numeric attribute from the tag starting at p. Accepts "..." or '...' quotes, any letter case,
-// and matches whole attribute names only (so "number" does not match "bnumber"). Returns -1 if absent/non-numeric.
+// ---- XML Parser
+
 static long attr_val(const char *p, const char *end, const char *name)
 {
 	const char *gt = memchr(p, '>', end - p);
@@ -3644,8 +4435,6 @@ static int put_utf8(char *o, unsigned u)
 	o[0] = (char)(0xF0 | (u >> 18)); o[1] = (char)(0x80 | ((u >> 12) & 63)); o[2] = (char)(0x80 | ((u >> 6) & 63)); o[3] = (char)(0x80 | (u & 63)); return 4;
 }
 
-// Many GitHub Bibles are UTF-16 or declare ISO-8859-1 / Windows-1252. The parsers only read UTF-8, so convert first.
-// Takes ownership of d (heap) and returns the buffer to use (a new one when a conversion happened).
 static char *bible_to_utf8(char *d, size_t *n)
 {
 	size_t len = *n;
@@ -3737,10 +4526,6 @@ static void clean_text(const char *s, const char *e, char *out, int cap)
 	out[o] = 0;
 }
 
-// Generic <book><chapter><verse> reader. Handles the many home-made layouts found on GitHub:
-// tag names book/b/BibleBook, chapter/c, verse/v/vers in any letter case; numbers in number/n/id/num attributes
-// with "..." or '...' quotes; 0-based book ids (Book id='0'); missing numbers (counted in order);
-// and verse text wrapped in straight quotes.
 static int convert_xml(const char *x, size_t n, FILE *out, const char *lang, const char *ver)
 {
 	static char line[24000];
@@ -3800,9 +4585,8 @@ static int convert_xml(const char *x, size_t n, FILE *out, const char *lang, con
 	return count;
 }
 
-// ---------------------------------------------------------------- USFX (open-bibles) -> compact text
-// Book numbers 1-66 are the standard order; 67-73 = Tobit, Judith, Wisdom, Sirach, Baruch, 1 & 2 Maccabees.
-// BEGIN usfx
+// ---- USFX Parser
+
 static const char USFX_CODES[] = "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV TOB JDT WIS SIR BAR 1MA 2MA ";
 
 static int is_usfx(const char *x, size_t n)
@@ -3853,7 +4637,7 @@ static int convert_usfx(const char *x, size_t n, FILE *out, const char *lang, co
 				count += usfx_flush(out, b, c, v, txt, &tl, &inv); v = atoi(t + 6); inv = 1;
 			} else if (tn >= 2 && !strncmp(t, "ve", 2) && (tn == 2 || t[2] == ' ' || t[2] == '/')) {
 				count += usfx_flush(out, b, c, v, txt, &tl, &inv);
-			} else if (tn >= 1 && (t[0] == 'f' || t[0] == 'x') && (tn == 1 || t[1] == ' ') && t[tn - 1] != '/') { // footnote / cross-ref: skip body
+			} else if (tn >= 1 && (t[0] == 'f' || t[0] == 'x') && (tn == 1 || t[1] == ' ') && t[tn - 1] != '/') {
 				char cl[5] = {'<', '/', t[0], '>', 0};
 				const char *q = e;
 				while (q + 4 <= end && strncmp(q, cl, 4)) q++;
@@ -3889,9 +4673,8 @@ static int convert_usfx(const char *x, size_t n, FILE *out, const char *lang, co
 	count += usfx_flush(out, b, c, v, txt, &tl, &inv);
 	return count;
 }
-// END usfx
 
-// ---------------------------------------------------------------- OSIS & Zefania XML -> compact text
+// ---- OSIS & Zefania Parser
 static const char *OSIS_IDS[73] = {
 	"Gen","Exod","Lev","Num","Deut","Josh","Judg","Ruth","1Sam","2Sam","1Kgs","2Kgs","1Chr","2Chr","Ezra","Neh","Esth",
 	"Job","Ps","Prov","Eccl","Song","Isa","Jer","Lam","Ezek","Dan","Hos","Joel","Amos","Obad","Jonah","Mic","Nah","Hab",
@@ -4034,7 +4817,6 @@ static int convert_zefania(const char *x, size_t n, FILE *out, const char *lang,
 	return count;
 }
 
-// file name a source is saved under (its URL/path may contain folders)
 static void src_base(const Source *s, char *out, int sz)
 {
 	char tmp[420];
@@ -4043,13 +4825,12 @@ static void src_base(const Source *s, char *out, int sz)
 	else {
 		bn++;
 		const char *fold = NULL; int fl = 0;
-		// Repos often hold ".../English/bible.xml", ".../French/bible.xml": prefix the folder (or the repo name for a
-		// file in the repo root) so they don't overwrite each other.
+
 		if (!strncasecmp(bn, "bible.", 6) || !strncasecmp(bn, "bibles.", 7)) {
 			const char *gh = strstr(s->file, "githubusercontent.com/");
 			int segs = 0;
 			if (gh) for (const char *q = gh + 22; q < bn; q++) if (*q == '/') segs++;
-			if (gh && segs <= 3) { // owner/repo/branch/bible.xml
+			if (gh && segs <= 3) {
 				const char *r = strchr(gh + 22, '/');
 				const char *re = r ? strchr(r + 1, '/') : NULL;
 				if (r && re) { fold = r + 1; fl = (int)(re - r - 1); }
@@ -4062,7 +4843,7 @@ static void src_base(const Source *s, char *out, int sz)
 		if (fold) snprintf(tmp, sizeof tmp, "%.*s_%s", fl, fold, bn);
 		else snprintf(tmp, sizeof tmp, "%s", bn);
 	}
-	// keep the saved file name plain: %20-style escapes and odd characters become '_'
+
 	int o = 0;
 	for (const char *p = tmp; *p && o < sz - 1; p++) {
 		unsigned char c = (unsigned char)*p;
@@ -4072,7 +4853,7 @@ static void src_base(const Source *s, char *out, int sz)
 	out[o] = 0;
 }
 
-// ---------------------------------------------------------------- networking
+// ---- Networking
 static int g_netInit;
 static char g_netmem[512 * 1024];
 
@@ -4216,7 +4997,6 @@ static int fetch_openssl(const char *url, char **out, size_t *outlen, int (*prog
 	return -1;
 }
 
-// returns 0 ok, negative HTTP status (-404), or an SCE error code
 static int fetch(const char *url, char **out, size_t *outlen, int (*prog)(size_t, size_t), int insecure)
 {
 	*out = NULL; *outlen = 0;
@@ -4288,8 +5068,6 @@ static int progress_cb(size_t got, size_t total)
 	return (p.buttons & SCE_CTRL_CIRCLE) ? 1 : 0;
 }
 
-/* Clocks: 444 MHz while downloading/converting (CPU-heavy), 333 MHz otherwise to save battery.
-   Failures are ignored; Vita homebrew under HENkaku normally accepts these. */
 static void set_clocks(int fast)
 {
 	scePowerSetArmClockFrequency(fast ? 444 : 333);
@@ -4318,7 +5096,7 @@ static void download_selected(void)
 		g_progIdx = ++idx;
 		snprintf(g_progTitle, sizeof g_progTitle, "%s %s", s->lang, s->ver);
 		char url[400], *data; size_t len;
-		if (!strncmp(s->file, "http", 4)) snprintf(url, sizeof url, "%s", s->file); // full URL (Catholic Bibles)
+		if (!strncmp(s->file, "http", 4)) snprintf(url, sizeof url, "%s", s->file);
 		else snprintf(url, sizeof url, "%s%s", g_base, s->file);
 		progress_cb(0, 0);
 		int rc = fetch(url, &data, &len, progress_cb, g_insecure);
@@ -4384,10 +5162,11 @@ static void download_selected(void)
 	}
 }
 
-// ---------------------------------------------------------------- list models
-static int *g_vidx; static int g_nv;           // version-picker view
-static char **g_langs; static int *g_langCnt; static int g_nlangs; // language-picker view
-static int g_curLang = -1;                     // -1 = popular
+// ---- List Models
+static int *g_vidx; static int g_nv;
+static char **g_langs; static int *g_langCnt; static int g_nlangs;
+static int g_curLang = -1;
+static char g_curLangName[48];
 
 static int src_match(const Source *s)
 {
@@ -4414,19 +5193,37 @@ static void build_langs(void)
 	}
 }
 
+static void sync_cur_lang_idx(void)
+{
+	if (!g_curLangName[0]) { g_curLang = -1; return; }
+	for (int k = 1; k < g_nlangs; k++) {
+		if (g_langs[k] && !strcmp(g_langs[k], g_curLangName)) { g_curLang = k; return; }
+	}
+	g_curLang = -1;
+}
+
 static void build_vers(void)
 {
 	free(g_vidx);
 	g_vidx = calloc(g_nsrc + 1, sizeof(int)); g_nv = 0;
 	for (int i = 0; i < g_nsrc; i++) {
 		if (!src_match(&g_src[i])) continue;
-		if (g_curLang < 0 ? g_src[i].popular : !strcmp(g_src[i].lang, g_langs[g_curLang])) g_vidx[g_nv++] = i;
+		if (g_curLangName[0]) {
+			if (!strcmp(g_src[i].lang, g_curLangName)) g_vidx[g_nv++] = i;
+		} else {
+			if (g_src[i].popular) g_vidx[g_nv++] = i;
+		}
+	}
+	if (g_nv == 0 && g_filter[0]) {
+		for (int i = 0; i < g_nsrc; i++) {
+			if (src_match(&g_src[i])) g_vidx[g_nv++] = i;
+		}
 	}
 }
 
 static int count_sel(void) { int n = 0; for (int i = 0; i < g_nsrc; i++) n += g_src[i].sel; return n; }
 
-// ---------------------------------------------------------------- Discover Sources (Always-On bible xml + Layered Search + Local Tree Cache)
+// ---- Discover Sources
 typedef struct {
 	char full[96], branch[32], desc[140];
 	int stars, matchCnt, rel, forks, added;
@@ -4473,7 +5270,7 @@ static void gh_refresh_added(void)
 
 static void gh_sort_repos(void)
 {
-	/* most relevant first (name match > live search hit > rest), then most stars, then most forks */
+
 	for (int i = 1; i < g_nrepos; i++) {
 		GhRepo k = g_repos[i];
 		int j = i - 1;
@@ -4627,7 +5424,6 @@ static void gh_cache_path(const char *full, char *out, int outsz)
 	snprintf(out, outsz, GH_CACHE_DIR "/%s.txt", safe);
 }
 
-// Fetches repo .xml file tree once and caches "path|size_kb" lines locally in ux0:data/VitaBible/gh_cache/
 static int gh_ensure_tree_cache(const char *full, char *branchInOut, int bsz, int forceRefresh)
 {
 	sceIoMkdir("ux0:data", 0777);
@@ -4680,7 +5476,7 @@ static int gh_ensure_tree_cache(const char *full, char *branchInOut, int bsz, in
 				if ((v = json_find_key_in_obj(p, oe, "type")) && *v == '"') json_read_str(v, type, sizeof type);
 				if ((v = json_find_key_in_obj(p, oe, "size"))) sz = atoi(v);
 				int pl = (int)strlen(path);
-				// Filter out tiny non-Bible config XMLs (< 100 KB when size is reported)
+
 				if (!strcmp(type, "blob") && pl > 4 && !strcasecmp(path + pl - 4, ".xml") && (sz == 0 || sz >= 100 * 1024)) {
 					int kb = sz > 0 ? (sz + 1023) / 1024 : 4500;
 					fprintf(out, "%s|%d\n", path, kb);
@@ -4774,7 +5570,7 @@ static void gh_load_base(int forceRefresh)
 		return;
 	}
 	g_nbaseRepos = n;
-	// Cache XML file lists of the top 6 base repos locally (skips network if already cached)
+
 	int topN = g_nbaseRepos < 6 ? g_nbaseRepos : 6;
 	for (int i = 0; i < topN; i++) {
 		char cpath[200]; gh_cache_path(g_baseRepos[i].full, cpath, sizeof cpath);
@@ -4809,7 +5605,6 @@ static void gh_apply_search(const char *query, int forceRefresh)
 	}
 	char lq[64]; snprintf(lq, sizeof lq, "%s", query); lower_str(lq);
 
-	// Layer 1: Filename matches inside cached base "bible xml" repos (bubbled to the very top)
 	for (int i = 0; i < g_nbaseRepos && g_nrepos < 28; i++) {
 		char prev[140] = "";
 		int mc = gh_match_cached_tree(g_baseRepos[i].full, lq, prev, sizeof prev);
@@ -4822,7 +5617,6 @@ static void gh_apply_search(const char *query, int forceRefresh)
 		}
 	}
 
-	// Layer 2: Live GitHub repo search for the query (tries bible+xml+<q>, falls back to bible+<q>)
 	if (wifi_ok()) {
 		char qenc[160], url[320];
 		url_encode_query(query, qenc, sizeof qenc);
@@ -4847,7 +5641,6 @@ static void gh_apply_search(const char *query, int forceRefresh)
 		}
 	}
 
-	// Layer 3: Remaining base "bible xml" repos underneath
 	for (int i = 0; i < g_nbaseRepos && g_nrepos < 28; i++) {
 		if (!gh_has_repo_in(g_repos, g_nrepos, g_baseRepos[i].full)) {
 			g_repos[g_nrepos] = g_baseRepos[i];
@@ -5000,8 +5793,7 @@ static void gh_inspect_and_add_repo(const char *full, const char *branchIn)
 	message_box(l1, "Open Download Bibles to browse and download.", 0);
 }
 
-
-// ---------------------------------------------------------------- Local Bible-Only Scanner & Importer
+// ---- Local Importer
 typedef struct {
 	char path[240], name[96], lang[40], ver[56], fmt[20];
 	int kb, sel, already;
@@ -5064,7 +5856,6 @@ static int sniff_bible_file(const char *path, const char *fname, char *outLang, 
 	fclose(f);
 	head[rd] = 0;
 
-	// Default lang/ver from filename
 	parse_xml_lang_ver("Local/Import", fname, outLang, lsz, outVer, vsz);
 	if (!strcmp(outLang, "Import")) snprintf(outLang, lsz, "Local");
 
@@ -5111,7 +5902,7 @@ static void scan_local_folder(const char *dir, int skipInstalledTxt)
 		char lang[40], ver[56], fmt[20];
 		int kb = 0;
 		if (sniff_bible_file(full, nm, lang, sizeof lang, ver, sizeof ver, fmt, sizeof fmt, &kb)) {
-			// Avoid duplicate filename
+
 			int dup = 0;
 			for (int i = 0; i < g_nlocal; i++) if (!strcasecmp(g_local[i].name, nm)) { dup = 1; break; }
 			if (!dup) {
@@ -5184,7 +5975,7 @@ static void import_local_selected(void)
 
 		int verses = 0;
 		if (!strcmp(lc->fmt, "Bible TXT")) {
-			// Verify and copy converted Bible TXT into DATA_DIR
+
 			char *p = data;
 			int hasHdr = (*p == '#');
 			while (*p) {
@@ -5342,7 +6133,6 @@ static void draw_setup_screen(void)
 		text(228, y + 64, foc ? col_on_pri_sub() : col_dim(), 0.82f, sb);
 	}
 
-	// Bottom bar: leave-the-wizard button on the LEFT, dark-mode toggle on the RIGHT.
 	const char *dm = g_night ? "{E} Light Mode" : "{E} Dark Mode";
 	const char *leftBtn = g_setupHasBack ? "{M} Continue to App" : (g_setupFromHome ? "{O} Back" : "{O} Skip");
 	vita2d_draw_rectangle(0, 492, SCR_W, 1, col_border());
@@ -5360,7 +6150,6 @@ static void draw_discover_screen(void)
 	if (addFc-- <= 0) { gh_refresh_added(); addFc = 20; }
 	bars("Discover Sources", NULL, NULL);
 
-	// Search text box (type version, language, or owner/repo)
 	rrect_shadow(20, 48, SCR_W - 40, 40, 20);
 	rrect_outline(20, 48, SCR_W - 40, 40, 20, col_border(), col_surf());
 	draw_ps_btn_col(42, 68, 9, 'T', col_acc());
@@ -5374,12 +6163,10 @@ static void draw_discover_screen(void)
 	if (hasQ) pill_w(SCR_W - 208, 54, 78, 28, "Clear", 0.82f, col_border(), col_card(), col_fg());
 	pill_w(SCR_W - 122, 54, 92, 28, "Search", 0.82f, 0, col_acc(), col_on_acc());
 
-	// Legal notice
 	rrect_outline(20, 94, SCR_W - 40, 54, 14, col_border(), col_surf());
 	draw_wrapped_text(34, 109, SCR_W - 68, 15, 4, col_dim(), 0.68f, 0,
 		"This app contains no bundled textual content or copyrighted works. Its default catalog indexes exclusively open-licensed and public-domain works, while all third-party GitHub repositories and local files are retrieved and utilized solely at the user's discretion. This app and its developer(s) expressly disclaim all responsibility and liability whatsoever for external sources, copyrighted materials, or their use.");
 
-	// Repo list card
 	rrect_outline(20, 154, SCR_W - 40, 328, 18, col_border(), col_card());
 	int y0 = 162, y1 = 452, rowh = 58, vis = (y1 - y0) / rowh;
 	if (g_top < 0) g_top = 0;
@@ -5434,10 +6221,11 @@ static void draw_discover_screen(void)
 	draw_bot_bar("{O} Back", "{T} Search    {S} Refresh    {X} Add Source", NULL, 0);
 }
 
-static int lang_sel(const char *lang) { int n = 0; for (int i = 0; i < g_nsrc; i++) if (g_src[i].sel && !strcmp(g_src[i].lang, lang)) n++; return n; }
+static int lang_sel(const char *lang) { if (!lang) return 0; int n = 0; for (int i = 0; i < g_nsrc; i++) if (g_src[i].sel && !strcmp(g_src[i].lang, lang)) n++; return n; }
 
 static const char *row_lang(int i, char *b, int sz)
 {
+	if (i < 0 || i >= g_nlangs || !g_langs || !g_langs[i]) { if (sz > 0) b[0] = 0; return b; }
 	if (i == 0) snprintf(b, sz, "Popular versions  (%d)", g_langCnt[0]);
 	else {
 		int s = lang_sel(g_langs[i]);
@@ -5446,7 +6234,7 @@ static const char *row_lang(int i, char *b, int sz)
 	}
 	return b;
 }
-static const char *row_book(int i, char *b, int sz) { snprintf(b, sz, "%s", BOOKS[i]); return b; }
+static const char *row_book(int i, char *b, int sz) { snprintf(b, sz, "%s", book_name(i + 1)); return b; }
 static const char *row_inst(int i, char *b, int sz)
 {
 	snprintf(b, sz, "%s %s", g_inst[i].lang, g_inst[i].ver);
@@ -5461,14 +6249,21 @@ static int g_nhome;
 
 static void draw_ver_list(int n, int sel, int *top, int rowh, int y0, int y1)
 {
+	if (n > g_nv) n = g_nv;
+	if (n < 0) n = 0;
 	rrect_outline(20, 50, SCR_W - 40, 432, 18, col_border(), col_card());
 	int visible = (y1 - y0) / rowh;
+	int maxTop = n > visible ? n - visible : 0;
+	if (*top > maxTop) *top = maxTop;
 	if (*top < 0) *top = 0;
 	int hasSb = (n > visible);
 	int rowW = hasSb ? (SCR_W - 86) : (SCR_W - 68);
 	for (int i = 0; i < visible && *top + i < n; i++) {
 		int idx = *top + i, y = y0 + i * rowh;
-		Source *s = &g_src[g_vidx[idx]];
+		if (!g_vidx) break;
+		int si = g_vidx[idx];
+		if (si < 0 || si >= g_nsrc) continue;
+		Source *s = &g_src[si];
 		if (idx == sel) rrect(34, y + 4, rowW, rowh - 8, (rowh - 8) / 2, col_sel());
 		draw_checkbox(54, y + (rowh - 22) / 2, 22, s->sel);
 		char line[140];
@@ -5499,15 +6294,12 @@ static void draw_ver_list(int n, int sel, int *top, int rowh, int y0, int y1)
 	if (n == 0) text(50, y0 + 36, col_dim(), 1.0f, "(no matching versions)");
 }
 
-
 static void draw_lang_screen(int n)
 {
 	bars("Import", g_filter[0] ? g_filter : NULL, NULL);
 
-	// Main card
 	rrect_outline(20, 50, SCR_W - 40, 432, 18, col_border(), col_card());
 
-	// Prominent Add Sources banner INSIDE the top of the card
 	int bx = 34, by = 60, bw = SCR_W - 68, bh = 54;
 	rrect_shadow(bx, by, bw, bh, 16);
 	rrect_border2(bx, by, bw, bh, 16, col_acc(), col_pri());
@@ -5528,12 +6320,15 @@ static void draw_lang_screen(int n)
 	text_b(bx + 56, by + 23, col_on_pri(), 1.02f, bt);
 	text(bx + 56, by + 44, col_on_pri_sub(), 0.78f, bs);
 
-	// Subtle divider below the Add Sources banner
 	vita2d_draw_rectangle(36, 122, SCR_W - 72, 1, col_border());
 
-	// Language list inside the same card (y0=128..y1=468, rowh=44)
+	int maxN = g_nlangs + LANG_OFF();
+	if (n > maxN) n = maxN;
+	if (n < 0) n = 0;
 	int y0 = 128, y1 = 468, rowh = 44;
 	int visible = (y1 - y0) / rowh;
+	int maxTop = n > visible ? n - visible : 0;
+	if (g_top > maxTop) g_top = maxTop;
 	if (g_top < 0) g_top = 0;
 	int hasSb = (n > visible);
 	int rowW = hasSb ? (SCR_W - 84) : (SCR_W - 64);
@@ -5583,7 +6378,7 @@ enum {
 	HF_ACT0, HF_ACT1, HF_ACT2, HF_ACT3, HF_ACT4, HF_ACT5
 };
 static int g_homeFocus = HF_ACT0;
-static int g_marksFilter = -1; // -1 all, 0 bookmarks, 1 highlights, 2 notes
+static int g_marksFilter = -1;
 
 static int count_marks_kind(char kind)
 {
@@ -5624,7 +6419,7 @@ static void open_sessions(void)
 	Row *r = &g_rows[g_nrows++];
 	r->b = g_book; r->c = g_chap; r->v = g_cur; r->v2 = g_cur; r->kind = -1;
 	fmt_time(g_lastRead, tb, sizeof tb);
-	snprintf(r->text, sizeof r->text, "[Last read] %s %d:%d - %s", BOOKS[g_book - 1], g_chap, g_cur, tb);
+	snprintf(r->text, sizeof r->text, "[Last read] %s %d:%d - %s", book_name(g_book), g_chap, g_cur, tb);
 	int used[MAX_SESS] = {0};
 	for (int n = 0; n < g_nsess; n++) {
 		int k = -1;
@@ -5633,7 +6428,7 @@ static void open_sessions(void)
 		r = &g_rows[g_nrows++];
 		r->b = g_sess[k].b; r->c = g_sess[k].c; r->v = g_sess[k].v; r->v2 = r->v; r->kind = k;
 		fmt_time(g_sess[k].saved, tb, sizeof tb); fmt_time(g_sess[k].read, tb2, sizeof tb2);
-		snprintf(r->text, sizeof r->text, "[Saved] %s %d:%d - saved %s - read %s", BOOKS[r->b - 1], r->c, r->v, tb, tb2);
+		snprintf(r->text, sizeof r->text, "[Saved] %s %d:%d - saved %s - read %s", book_name(r->b), r->c, r->v, tb, tb2);
 	}
 	for (int i = g_nmarks - 1; i >= 0; i--) {
 		if (g_marks[i].kind != 'B') continue;
@@ -5643,9 +6438,9 @@ static void open_sessions(void)
 		const Verse *vv = bible_verse(&g_bib[0], r->b, r->c, r->v);
 		if (g_marks[i].ts > 0) {
 			fmt_date(g_marks[i].ts, tb, sizeof tb);
-			snprintf(r->text, sizeof r->text, "[Bookmark] %s %d:%d - %s  %s", BOOKS[r->b - 1], r->c, r->v, tb, vv ? vv->t : "");
+			snprintf(r->text, sizeof r->text, "[Bookmark] %s %d:%d - %s  %s", book_name(r->b), r->c, r->v, tb, vv ? vv->t : "");
 		} else {
-			snprintf(r->text, sizeof r->text, "[Bookmark] %s %d:%d  %s", BOOKS[r->b - 1], r->c, r->v, vv ? vv->t : "");
+			snprintf(r->text, sizeof r->text, "[Bookmark] %s %d:%d  %s", book_name(r->b), r->c, r->v, vv ? vv->t : "");
 		}
 	}
 	snprintf(g_msg, sizeof g_msg, "%s", tr(T_CONTINUE));
@@ -5655,7 +6450,7 @@ static void open_sessions(void)
 static void build_home(void)
 {
 	g_nhome = 0;
-	if (g_prim >= 0) snprintf(g_homeItems[g_nhome++], 100, "%s (%s %d)", tr(T_CONTINUE), BOOKS[g_book - 1], g_chap);
+	if (g_prim >= 0) snprintf(g_homeItems[g_nhome++], 100, "%s (%s %d)", tr(T_CONTINUE), book_name(g_book), g_chap);
 	else snprintf(g_homeItems[g_nhome++], 100, "Setup / Import Bible");
 	snprintf(g_homeItems[g_nhome++], 100, "%s", tr(T_BROWSE_BOOKS));
 	snprintf(g_homeItems[g_nhome++], 100, "%s", tr(T_VERSIONS));
@@ -5664,7 +6459,7 @@ static void build_home(void)
 	snprintf(g_homeItems[g_nhome++], 100, "%s", tr(T_EXIT));
 }
 
-// ---------------------------------------------------------------- features
+// ---- Search & Bookmarks
 static void set_rows(int n) { free(g_rows); g_rows = calloc(n + 1, sizeof(Row)); g_nrows = 0; }
 
 static void norm_alnum(const char *s, char *out, int sz)
@@ -5735,7 +6530,6 @@ static void do_search(void)
 	Bible *a = &g_bib[0];
 	set_rows(400);
 
-	// Parse optional trailing chapter/verse (e.g. "john 3" or "romans 8:28") while keeping full lq for text search
 	char bookPart[80], nq[64];
 	snprintf(bookPart, sizeof bookPart, "%s", lq);
 	int blen = (int)strlen(bookPart), optC = 0, optV = 0;
@@ -5755,11 +6549,18 @@ static void do_search(void)
 	}
 	norm_alnum(bookPart, nq, sizeof nq);
 
-	if (nq[0] && nq[1]) {
+	if ((nq[0] && nq[1]) || strlen(bookPart) >= 2) {
 		int mb[73], ms[73], nm = 0, nBooks = nbk();
 		for (int b = 1; b <= nBooks; b++) {
 			if (a->nCh[b] <= 0) continue;
-			int sc = book_fuzzy_score(nq, BOOKS[b - 1]);
+			const char *bn = book_name(b);
+			int sc = nq[0] && nq[1] ? book_fuzzy_score(nq, bn) : 0;
+			int scEn = nq[0] && nq[1] ? book_fuzzy_score(nq, BOOKS[b - 1]) : 0;
+			if (scEn > sc) sc = scEn;
+			if (strlen(bookPart) >= 2 && ci_find(bn, bookPart)) {
+				int scNative = !strcmp(bn, bookPart) ? 1000 : 900;
+				if (scNative > sc) sc = scNative;
+			}
 			if (sc > 0) { mb[nm] = b; ms[nm] = sc; nm++; }
 		}
 		for (int i = 1; i < nm; i++) {
@@ -5774,11 +6575,11 @@ static void do_search(void)
 			r->b = b;
 			if (optC > 0 && optC <= a->nCh[b]) {
 				r->kind = -11; r->c = optC; r->v = optV > 0 ? optV : 1;
-				if (optV > 0) snprintf(r->text, sizeof r->text, "[Book] %s %d:%d", BOOKS[b - 1], r->c, r->v);
-				else snprintf(r->text, sizeof r->text, "[Book] %s %d", BOOKS[b - 1], r->c);
+				if (optV > 0) snprintf(r->text, sizeof r->text, "[Book] %s %d:%d", book_name(b), r->c, r->v);
+				else snprintf(r->text, sizeof r->text, "[Book] %s %d", book_name(b), r->c);
 			} else {
 				r->kind = -10; r->c = 1; r->v = 1;
-				snprintf(r->text, sizeof r->text, "[Book] %s (%d ch)", BOOKS[b - 1], a->nCh[b]);
+				snprintf(r->text, sizeof r->text, "[Book] %s (%d ch)", book_name(b), a->nCh[b]);
 			}
 		}
 	}
@@ -5787,7 +6588,7 @@ static void do_search(void)
 		if (ci_find(a->v[i].t, lq)) {
 			Row *r = &g_rows[g_nrows++];
 			r->kind = 0; r->b = a->v[i].b; r->c = a->v[i].c; r->v = a->v[i].v;
-			snprintf(r->text, sizeof r->text, "%s %d:%d  %s", BOOKS[r->b - 1], r->c, r->v, a->v[i].t);
+			snprintf(r->text, sizeof r->text, "%s %d:%d  %s", book_name(r->b), r->c, r->v, a->v[i].t);
 		}
 	snprintf(g_msg, sizeof g_msg, "Search: \"%s\"  %d result%s%s", q, g_nrows, g_nrows == 1 ? "" : "s", g_nrows >= 400 ? "+" : "");
 	g_listKind = LK_SEARCH; g_sel = g_top = 0; g_screen = S_LIST;
@@ -5808,16 +6609,16 @@ static void do_marks_filter(int flt)
 			r->kind = k;
 			const Verse *v = bible_verse(&g_bib[0], r->b, r->c, r->v);
 			if (r->v2 > r->v)
-				snprintf(r->text, sizeof r->text, "%s %s %d:%d-%d  %s", k == 0 ? "[Bookmark]" : "[Highlight]", BOOKS[r->b - 1], r->c, r->v, r->v2, v ? v->t : "");
+				snprintf(r->text, sizeof r->text, "%s %s %d:%d-%d  %s", k == 0 ? "[Bookmark]" : "[Highlight]", book_name(r->b), r->c, r->v, r->v2, v ? v->t : "");
 			else
-				snprintf(r->text, sizeof r->text, "%s %s %d:%d  %s", k == 0 ? "[Bookmark]" : "[Highlight]", BOOKS[r->b - 1], r->c, r->v, v ? v->t : "");
+				snprintf(r->text, sizeof r->text, "%s %s %d:%d  %s", k == 0 ? "[Bookmark]" : "[Highlight]", book_name(r->b), r->c, r->v, v ? v->t : "");
 		}
 	}
 	if (flt < 0 || flt == 2) {
 		for (int i = g_nnotes - 1; i >= 0; i--) {
 			Row *r = &g_rows[g_nrows++];
 			r->b = g_notes[i].b; r->c = g_notes[i].c; r->v = g_notes[i].v; r->v2 = r->v; r->kind = 2;
-			snprintf(r->text, sizeof r->text, "[Note] %s %d:%d  %s", BOOKS[r->b - 1], r->c, r->v, g_notes[i].t);
+			snprintf(r->text, sizeof r->text, "[Note] %s %d:%d  %s", book_name(r->b), r->c, r->v, g_notes[i].t);
 		}
 	}
 	const char *hdr = flt == 0 ? "Bookmarks" : flt == 1 ? "Highlights" : flt == 2 ? "Notes" : "Saved: bookmarks, highlights, notes";
@@ -5826,7 +6627,7 @@ static void do_marks_filter(int flt)
 }
 static void do_marks(void) { do_marks_filter(g_marksFilter); }
 
-// ---------------------------------------------------------------- Keep-style card grid (Notes / Bookmarks / Highlights)
+// ---- Cards Grid
 #define CARD_MAX 600
 #define CARD_COLS 3
 #define CARD_GAP 12
@@ -5957,9 +6758,9 @@ static void cards_move(int dir)
 static void card_ref(int i, char *b, int sz)
 {
 	if (g_rows[i].v2 > g_rows[i].v)
-		snprintf(b, sz, "%s %d:%d-%d", BOOKS[g_rows[i].b - 1], g_rows[i].c, g_rows[i].v, g_rows[i].v2);
+		snprintf(b, sz, "%s %d:%d-%d", book_name(g_rows[i].b), g_rows[i].c, g_rows[i].v, g_rows[i].v2);
 	else
-		snprintf(b, sz, "%s %d:%d", BOOKS[g_rows[i].b - 1], g_rows[i].c, g_rows[i].v);
+		snprintf(b, sz, "%s %d:%d", book_name(g_rows[i].b), g_rows[i].c, g_rows[i].v);
 }
 
 static void draw_cards(void)
@@ -6074,7 +6875,6 @@ static void cards_input(unsigned down, unsigned rep)
 	if (act & SCE_CTRL_CIRCLE) go_home();
 }
 
-// Reader: note panel for a verse that already has a note (edit from here)
 static void draw_note_panel(void)
 {
 	if (!g_noteShow) return;
@@ -6083,7 +6883,7 @@ static void draw_note_panel(void)
 	vita2d_draw_rectangle(0, 0, SCR_W, SCR_H, RGBA8(0, 0, 0, 120));
 	int x = 150, y = 110, w = 660, h = 300;
 	rrect_outline(x, y, w, h, 22, col_border(), card_pal(1));
-	char ref[96]; snprintf(ref, sizeof ref, "%s %d:%d", BOOKS[g_book - 1], g_chap, g_noteShow);
+	char ref[96]; snprintf(ref, sizeof ref, "%s %d:%d", book_name(g_book), g_chap, g_noteShow);
 	text_b(x + 28, y + 44, col_dim(), 0.9f, ref);
 	draw_wrapped_text(x + 28, y + 90, w - 56, 32, 5, col_fg(), 1.15f, 0, g_notes[ni].t);
 	pill_h(x + 28, y + h - 58, 38, "{O} Close", 0.9f, 0, col_surf(), col_fg());
@@ -6110,44 +6910,6 @@ static void note_panel_input(unsigned down)
 	} else if (act & SCE_CTRL_CIRCLE) g_noteShow = 0;
 }
 
-static int find_book(const char *q)
-{
-	char n[40]; int o = 0;
-	for (const char *p = q; *p && o < 38; p++) if (isalnum((unsigned char)*p)) n[o++] = tolower((unsigned char)*p);
-	n[o] = 0;
-	static const char *alias[][2] = {{"jn", "john"}, {"mt", "matthew"}, {"mk", "mark"}, {"lk", "luke"}, {"gen", "genesis"}, {"ex", "exodus"},
-		{"dt", "deuteronomy"}, {"ps", "psalms"}, {"prov", "proverbs"}, {"is", "isaiah"}, {"jer", "jeremiah"}, {"rom", "romans"},
-		{"rev", "revelation"}, {"heb", "hebrews"}, {"1cor", "1corinthians"}, {"2cor", "2corinthians"}, {"phil", "philippians"}, {"eph", "ephesians"}};
-	for (unsigned i = 0; i < sizeof alias / sizeof alias[0]; i++) if (!strcmp(n, alias[i][0])) snprintf(n, sizeof n, "%s", alias[i][1]);
-	if (strlen(n) < 2) return 0;
-	for (int i = 0; i < 73; i++) {
-		char b[40]; int k = 0;
-		for (const char *p = BOOKS[i]; *p; p++) if (*p != ' ') b[k++] = tolower((unsigned char)*p);
-		b[k] = 0;
-		if (!strncmp(b, n, strlen(n))) return i + 1;
-	}
-	return 0;
-}
-
-static void do_goto(void)
-{
-	char q[80];
-	if (!ime_input("Go to (e.g. John 3:16)", "", q, sizeof q) || !q[0]) return;
-	char name[60]; int o = 0; const char *p = q;
-	while (*p == ' ') p++;
-	if (*p >= '1' && *p <= '3' && p[1] != ':') { name[o++] = *p++; }
-	while (*p && !(isdigit((unsigned char)*p) ) && o < 58) { if (*p != ' ' && *p != '.') name[o++] = *p; p++; }
-	name[o] = 0;
-	int c = atoi(p), v = 1;
-	const char *colon = strpbrk(p, ":. ");
-	if (colon && isdigit((unsigned char)colon[1])) v = atoi(colon + 1);
-	int b = find_book(name);
-	if (!b || g_bib[0].nCh[b] == 0) { message_box("Reference not found.", "Try e.g.  John 3:16  or  1 Cor 13", 0); return; }
-	if (c < 1) c = 1;
-	if (c > g_bib[0].nCh[b]) { message_box("That chapter doesn't exist.", NULL, 0); return; }
-	open_chapter(b, c, v);
-}
-
 static int votd_get(char *ref, int rs, char *txt, int ts)
 {
 	SceDateTime t;
@@ -6155,7 +6917,7 @@ static int votd_get(char *ref, int rs, char *txt, int ts)
 	const short *r = VOTD[(t.month * 31 + t.day) % NVOTD];
 	const Verse *v = bible_verse(&g_bib[0], r[0], r[1], r[2]);
 	if (!v) return 0;
-	snprintf(ref, rs, "%s %d:%d", BOOKS[r[0] - 1], r[1], r[2]);
+	snprintf(ref, rs, "%s %d:%d", book_name(r[0]), r[1], r[2]);
 	snprintf(txt, ts, "%s", v->t);
 	return 1;
 }
@@ -6167,7 +6929,6 @@ static void draw_home_card(int x, int y, int w, int h, int focused)
 	else rrect_outline(x, y, w, h, 20, col_border(), col_card());
 }
 
-// Label for the Home bottom-bar buttons: X names what the highlighted tile actually does.
 static void home_hint_labels(char *ob, char *dm, char *sb)
 {
 	const char *xl;
@@ -6181,7 +6942,7 @@ static void home_hint_labels(char *ob, char *dm, char *sb)
 	case HF_ACT3: xl = tr(T_DOWNLOAD); break;
 	case HF_ACT4: xl = tr(T_SETTINGS); break;
 	case HF_ACT5: xl = tr(T_EXIT); break;
-	default: xl = tr(T_OPEN); break; // Browse Books, Bookmarks, Notes, Highlights
+	default: xl = tr(T_OPEN); break;
 	}
 	snprintf(ob, 48, "{X} %s", xl);
 	snprintf(dm, 48, "{E} %s", g_night ? tr(T_LIGHT_MODE) : tr(T_DARK_MODE));
@@ -6191,10 +6952,9 @@ static void home_hint_labels(char *ob, char *dm, char *sb)
 static void draw_home(void)
 {
 	build_home();
-	// Top header
+
 	text_b(24, text_y_center(10, 36, 1.38f), col_fg(), 1.38f, tr(T_APP_TITLE));
 
-	// Search pill (floating soft surface, theme accent ring when focused)
 	rrect_shadow(325, 10, 310, 36, 18);
 	if (g_homeFocus == HF_SEARCH) rrect_border2(325, 10, 310, 36, 18, col_acc(), col_card());
 	else rrect_outline(325, 10, 310, 36, 18, col_border(), col_surf());
@@ -6202,7 +6962,6 @@ static void draw_home(void)
 	draw_ui_icon(UI_IC_SEARCH, 369, 28, 16.0f, g_homeFocus == HF_SEARCH ? col_acc() : col_dim());
 	text(385, text_y_center(10, 36, 0.9f), g_homeFocus == HF_SEARCH ? col_fg() : col_dim(), 0.9f, tr(T_SEARCH_PH));
 
-	// Version pill (theme primary pill, theme accent when focused)
 	{
 		char r[100];
 		if (g_prim >= 0) snprintf(r, sizeof r, "%s %s", g_bib[0].lang, g_bib[0].ver);
@@ -6215,7 +6974,6 @@ static void draw_home(void)
 		text_b(rx + (rw - twidth_b(0.88f, r)) / 2, text_y_center(10, 36, 0.88f), g_homeFocus == HF_VER ? col_on_acc() : col_on_pri(), 0.88f, r);
 	}
 
-	// Left column: Verse of the Day — deep theme-primary card with theme-accent badge
 	rrect_shadow(24, 60, 444, 136, 22);
 	if (g_homeFocus == HF_VOTD) rrect_border2(24, 60, 444, 136, 22, col_acc(), col_pri());
 	else rrect(24, 60, 444, 136, 22, col_pri());
@@ -6251,11 +7009,9 @@ static void draw_home(void)
 		}
 	}
 
-	// Left column: QUICK CARDS (2x2 floating soft-UI cards)
 	text_b(28, 222, col_dim(), 0.78f, tr(T_QUICK_CARDS));
 	char ps[80];
 
-	// Card 1: Reading Guide
 	draw_home_card(24, 234, 214, 112, g_homeFocus == HF_PLAN);
 	{
 		char rgt[64];
@@ -6269,7 +7025,6 @@ static void draw_home(void)
 	text_b(40, 304, col_fg(), 1.6f, ps);
 	text(40, 332, col_dim(), 0.8f, gtr(GT_GUIDES));
 
-	// Card 2: Bookmarks (with theme-primary/accent circular icon badge)
 	int nBkm = count_marks_kind('B');
 	draw_home_card(254, 234, 214, 112, g_homeFocus == HF_BOOKMARKS);
 	text_b(270, 260, col_dim(), 0.84f, tr(T_BOOKMARKS));
@@ -6279,7 +7034,6 @@ static void draw_home(void)
 	text_b(270, 304, col_fg(), 1.6f, ps);
 	text(270, 332, col_dim(), 0.8f, tr(T_SAVED));
 
-	// Card 3: Notes
 	draw_home_card(24, 360, 214, 112, g_homeFocus == HF_NOTES);
 	text_b(40, 386, col_dim(), 0.84f, tr(T_NOTES));
 	rrect(194, 372, 30, 30, 15, g_homeFocus == HF_NOTES ? col_acc() : col_pri());
@@ -6288,7 +7042,6 @@ static void draw_home(void)
 	text_b(40, 430, col_fg(), 1.6f, ps);
 	text(40, 458, col_dim(), 0.8f, tr(T_SAVED));
 
-	// Card 4: Highlights
 	int nHl = count_marks_kind('H');
 	draw_home_card(254, 360, 214, 112, g_homeFocus == HF_HIGHLIGHTS);
 	text_b(270, 386, col_dim(), 0.84f, tr(T_HIGHLIGHTS));
@@ -6298,7 +7051,6 @@ static void draw_home(void)
 	text_b(270, 430, col_fg(), 1.6f, ps);
 	text(270, 458, col_dim(), 0.8f, tr(T_SAVED));
 
-	// Right column: 6 Soft-UI pill buttons with outlined line icons
 	static const int menuIcons[6] = {UI_IC_PLAY, UI_IC_LIST, UI_IC_LAYOUT, UI_IC_DOWNLOAD, UI_IC_GEAR, UI_IC_POWER};
 	int ay0 = 66, arowh = 70, apillH = 56;
 	for (int i = 0; i < g_nhome; i++) {
@@ -6337,7 +7089,6 @@ static void draw_home(void)
 		}
 	}
 
-	// Bottom Bar (all pills right-aligned; O Read removed)
 	vita2d_draw_rectangle(0, 492, SCR_W, 1, col_border());
 	char ob[48], dm[48], sb[48];
 	home_hint_labels(ob, dm, sb);
@@ -6428,12 +7179,15 @@ static void enter_picker(void)
 {
 	if (g_screen >= 0 && g_screen < 14 && g_screen != S_READ && g_screen != S_HOME && g_screen != S_SETUP)
 		save_screen_pos(g_screen);
-	g_filter[0] = 0; g_curLang = -1;
+	g_filter[0] = 0; g_curLang = -1; g_curLangName[0] = 0;
 	build_langs();
 	g_prevScreen = g_screen;
 	g_screen = S_LANG;
 	if (g_scrInit[S_LANG]) { g_sel = g_scrSel[S_LANG]; g_top = g_scrTop[S_LANG]; }
 	else { g_sel = 0; g_top = 0; }
+	int maxL = g_nlangs + LANG_OFF() - 1;
+	if (g_sel > maxL) g_sel = maxL >= 0 ? maxL : 0;
+	if (g_top > g_sel) g_top = g_sel;
 }
 
 static void go_home(void)
@@ -6449,10 +7203,9 @@ static void go_home(void)
 		save_screen_pos(g_screen);
 	g_prevScreen = g_screen;
 	g_inSetup = 0; g_setupFromHome = 0;
-	g_verseBar = 0; g_sel = g_top = 0; g_screen = S_HOME; // g_homeFocus is kept: Home reopens on the item you last used
+	g_verseBar = 0; g_sel = g_top = 0; g_screen = S_HOME;
 }
 
-// Opens the first-run setup wizard. Its highlight starts on the first option; stepping back into it later keeps the last one.
 static void enter_setup(int fromHome)
 {
 	g_inSetup = 1; g_setupFromHome = fromHome; g_setupHasBack = 0; g_setupSel = 0;
@@ -6460,7 +7213,7 @@ static void enter_setup(int fromHome)
 	g_screen = S_SETUP;
 }
 
-// ---------------------------------------------------------------- Reading Guide (S_GUIDE & S_GUIDE_LESSON)
+// ---- Reading Guide
 static char *guide_next_line(char **p)
 {
 	if (!p || !*p || !**p) return NULL;
@@ -6574,19 +7327,18 @@ static void guide_lesson_layout(int draw)
 		vita2d_set_clip_rectangle(0, 46, SCR_W, 488);
 	}
 
-	// 1. READ
 	if (draw && cy - g_glScroll >= 28 && cy - g_glScroll <= 506)
 		text_b(x + 4, cy - g_glScroll + 17, col_acc(), 0.94f, gtr(GT_H_READ));
 	cy += 26;
 
 	for (int i = 0; i < L->nVerses; i++) {
 		const GuideVerse *v = &L->verses[i];
-		char vtxt[1024], qbuf[1040], ref[64];
+		char vtxt[1024], qbuf[1040], ref[96];
 		int hasV = guide_fetch_verse(v->b, v->c, v->v1, v->v2, vtxt, sizeof vtxt);
 		if (hasV) snprintf(qbuf, sizeof qbuf, "\"%s\"", vtxt);
 		else snprintf(qbuf, sizeof qbuf, "%s", gtr(GT_NO_VERSE));
-		if (v->v2 > v->v1) snprintf(ref, sizeof ref, "%s %d:%d-%d", BOOKS[v->b - 1], v->c, v->v1, v->v2);
-		else snprintf(ref, sizeof ref, "%s %d:%d", BOOKS[v->b - 1], v->c, v->v1);
+		if (v->v2 > v->v1) snprintf(ref, sizeof ref, "%s %d:%d-%d", book_name(v->b), v->c, v->v1, v->v2);
+		else snprintf(ref, sizeof ref, "%s %d:%d", book_name(v->b), v->c, v->v1);
 
 		int nlV = wrap_ex(0, 0, 0, tw, 26, 20, 0, 1.10f, 0, qbuf);
 		int nlC = v->ctx[0] ? wrap_ex(0, 0, 0, tw, 24, 18, 0, 0.98f, 0, v->ctx) : 0;
@@ -6619,7 +7371,6 @@ static void guide_lesson_layout(int draw)
 		cy += ch + 10;
 	}
 
-	// 2. OBSERVE .. 7. MY NOTES
 	const char *hdrs[6] = {gtr(GT_H_OBSERVE), gtr(GT_H_TRUTH), gtr(GT_H_APPLY), gtr(GT_H_REFLECT), gtr(GT_H_PRAY), gtr(GT_H_NOTES)};
 	const char *subs[6] = {gtr(GT_S_OBSERVE), gtr(GT_S_TRUTH), gtr(GT_S_APPLY), gtr(GT_S_REFLECT), NULL, NULL};
 	const char *bodies[6] = {
@@ -6668,7 +7419,6 @@ static void guide_lesson_layout(int draw)
 
 	g_glCardCount = ci;
 
-	// Crisis support footer
 	const char *crisis = gtr(GT_CRISIS);
 	int nlCr = wrap_ex(0, 0, 0, tw, 23, 6, 0, 0.92f, 0, crisis);
 	cy += 6;
@@ -6716,7 +7466,6 @@ static void draw_guide(void)
 	bars(tr(T_READING_PLAN), NULL, NULL);
 	if (g_guideSel < 0 || g_guideSel >= GUIDE_COUNT) g_guideSel = 0;
 
-	// Featured Banner: The Good News (index 0)
 	const GuideLesson *gn = guide_lesson(0);
 	int gnFoc = (g_guideSel == 0);
 	rrect_shadow(20, 52, SCR_W - 40, 80, 18);
@@ -6738,13 +7487,11 @@ static void draw_guide(void)
 	trunc_fit(gnSub, 0.94f, SCR_W - 104 - aw);
 	text(40, 114, gnFoc ? col_on_acc() : col_dim(), 0.94f, gnSub);
 
-	// Section prompt
 	char prompt[160];
 	snprintf(prompt, sizeof prompt, "%s", gtr(GT_HUB_PROMPT));
 	trunc_fit_b(prompt, 1.00f, SCR_W - 48);
 	text_b(24, 158, col_dim(), 1.00f, prompt);
 
-	// 4x5 Feeling Pills grid (indices 1..19)
 	int cols = 4, cw = 222, ch = 54, gx = 10, gy = 10, x0 = 20, y0 = 170;
 	for (int i = 1; i < GUIDE_COUNT; i++) {
 		int gi = i - 1;
@@ -7133,7 +7880,6 @@ static void reader_input(unsigned down, unsigned rep, unsigned held, const SceCt
 		}
 	}
 
-	// ---- overlays
 	if (g_ui == 1) {
 		if (rep & SCE_CTRL_UP && g_setSel > 0) g_setSel--;
 		if (rep & SCE_CTRL_DOWN && g_setSel < 4) g_setSel++;
@@ -7164,7 +7910,6 @@ static void reader_input(unsigned down, unsigned rep, unsigned held, const SceCt
 		return;
 	}
 
-	// ---- buttons
 	if (g_selActive) {
 		if (down & SCE_CTRL_TRIANGLE) sel_note();
 		else if (down & SCE_CTRL_SQUARE) sel_highlight();
@@ -7195,14 +7940,14 @@ static void reader_input(unsigned down, unsigned rep, unsigned held, const SceCt
 		} else {
 			int pd = (down & SCE_CTRL_RIGHT) ? 1 : (down & SCE_CTRL_LEFT) ? -1 : 0;
 			if (pd && g_layout == 2) {
-				// book layout: the highlight crosses to the other page first; the page only flips when it is already on the page on that side
+
 				int side = verse_side(g_cur);
 				g_verseBar = 0;
 				if (side < 0) g_cur = page_first_verse(g_page);
 				else if ((pd > 0 && side == 0) || (pd < 0 && side == 1)) {
 					int v = verse_on_other_page(side, !side);
 					if (v) g_cur = v;
-					else if (col_owner(!side) && cross_to_col(!side, cur_row_on(g_page + side))) { /* now reading the neighbouring chapter */ }
+					else if (col_owner(!side) && cross_to_col(!side, cur_row_on(g_page + side))) {  }
 					else begin_flip(pd);
 				} else begin_flip(pd);
 			} else if (pd) begin_flip(pd);
@@ -7210,7 +7955,6 @@ static void reader_input(unsigned down, unsigned rep, unsigned held, const SceCt
 	}
 	if (g_screen != S_READ || g_ui) return;
 
-	// ---- touch: tap = focus verse, long press = floating toolbar (drag for word selection), swipe = scroll / pages
 	if (g_tStart) {
 		sx = lx = g_tx; sy = ly = g_ty; tframes = 0; tmoved = 0; tstate = 1; thandle = -1; longWord = -1; g_swipeVel = 0.0f;
 		if (g_ty < HEADER_H) {
@@ -7363,14 +8107,31 @@ static int list_touch(int n, int y0, int y1, int rowh, int *top, int *sel)
 	return 0;
 }
 
-// ---------------------------------------------------------------- main
+// ---- Main
+static int screen_item_count(void)
+{
+	switch (g_screen) {
+	case S_HOME: return g_nhome;
+	case S_BOOKS: return nbk();
+	case S_CHAPTERS: return g_bib[0].nCh[g_book];
+	case S_LANG: return g_nlangs + LANG_OFF();
+	case S_VER: return g_nv;
+	case S_LIST: return g_listKind <= LK_CMP ? g_ninst : g_nrows;
+	case S_SETTINGS: return 3;
+	case S_SETUP: return 2;
+	case S_DISCOVER: return g_nrepos;
+	case S_LOCAL: return g_nlocal;
+	default: return 0;
+	}
+}
+
 int main(void)
 {
 	sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG);
 	sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT, SCE_TOUCH_SAMPLING_STATE_START);
 	vita2d_init_advanced(4 * 1024 * 1024);
 	vita2d_set_clear_color(0xFF000000);
-	g_font = vita2d_load_default_pgf();
+	sysfont_init();
 	font_init();
 	btn_icons_init();
 	ui_icons_init();
@@ -7423,22 +8184,10 @@ int main(void)
 		}
 		if (g_screen == S_READ) { anim_step(); if (g_toastT > 0) g_toastT--; }
 
-		int n = 0;
-		switch (g_screen) {
-		case S_HOME: n = g_nhome; break;
-		case S_BOOKS: n = nbk(); break;
-		case S_CHAPTERS: n = g_bib[0].nCh[g_book]; break;
-		case S_LANG: n = g_nlangs + LANG_OFF(); break;
-		case S_VER: n = g_nv; break;
-		case S_LIST: n = g_listKind <= LK_CMP ? g_ninst : g_nrows; break;
-		case S_SETTINGS: n = 3; break;
-		case S_SETUP: n = 2; break;
-		case S_DISCOVER: n = g_nrepos; break;
-		case S_LOCAL: n = g_nlocal; break;
-		}
+		int n = screen_item_count();
 		if (g_screen != S_READ && n > 0 && g_sel >= n) g_sel = n - 1;
 		{
-			// A remembered / pre-set cursor may be off-screen (e.g. Books opens on the current book): scroll it into view once on entry.
+
 			static int visScr = -1;
 			if (g_screen != visScr) {
 				visScr = g_screen;
@@ -7517,7 +8266,7 @@ int main(void)
 				}
 				break;
 			}
-			// 2D D-pad / L-stick navigation across all Home elements
+
 			if (rep & SCE_CTRL_UP) {
 				switch (g_homeFocus) {
 				case HF_VOTD: g_homeFocus = HF_SEARCH; break;
@@ -7679,7 +8428,7 @@ int main(void)
 				if (g_setupSel == 0) { scan_local_candidates(); nav_to_screen(S_LOCAL, 0); }
 				else enter_picker();
 			}
-			if (act & (SCE_CTRL_CIRCLE | SCE_CTRL_START)) go_home(); // Skip / Back / Continue to App
+			if (act & (SCE_CTRL_CIRCLE | SCE_CTRL_START)) go_home();
 			break; }
 		case S_LOCAL:
 			if (list_touch(n, 62, 446, 56, &g_top, &g_sel)) act |= SCE_CTRL_CROSS;
@@ -7692,7 +8441,7 @@ int main(void)
 			if ((act & SCE_CTRL_START) && count_local_sel() > 0) import_local_selected();
 			if (act & SCE_CTRL_CIRCLE) {
 				save_screen_pos(S_LOCAL);
-				if (SETUP_BACK()) { g_prevScreen = S_LOCAL; g_screen = S_SETUP; } // back into the wizard; its highlight is unchanged
+				if (SETUP_BACK()) { g_prevScreen = S_LOCAL; g_screen = S_SETUP; }
 				else if (g_prevScreen == S_LANG) nav_to_screen(S_LANG, 0);
 				else if (g_prim >= 0 && g_prevScreen == S_LIST) { snprintf(g_msg, sizeof g_msg, "%s", tr(T_INSTALLED_VER)); open_list(LK_VERSIONS); }
 				else go_home();
@@ -7708,14 +8457,29 @@ int main(void)
 			}
 			if (act & SCE_CTRL_CROSS && n) {
 				if (g_sel < LANG_OFF()) { scan_local_candidates(); nav_to_screen(S_LOCAL, 1); }
-				else { int li = g_sel - LANG_OFF(); g_curLang = li == 0 ? -1 : li; build_vers(); nav_to_screen(S_VER, 1); }
+				else {
+					int li = g_sel - LANG_OFF();
+					if (li >= 0 && li < g_nlangs) {
+						g_curLang = li == 0 ? -1 : li;
+						snprintf(g_curLangName, sizeof g_curLangName, "%s", (li > 0 && g_langs[li]) ? g_langs[li] : "");
+						build_vers();
+						nav_to_screen(S_VER, 1);
+					}
+				}
 			}
 			if (act & SCE_CTRL_SQUARE) {
 				nav_to_screen(S_DISCOVER, 0);
 				gh_apply_search(g_discQuery, 0);
 			}
-			if (act & SCE_CTRL_TRIANGLE) { char q[64]; if (ime_input("Search languages / versions", g_filter, q, sizeof q)) { snprintf(g_filter, sizeof g_filter, "%s", q); build_langs(); g_sel = g_top = 0; } }
-			if ((act & SCE_CTRL_START) && count_sel() > 0) { download_selected(); build_langs(); if (g_prim >= 0 && !g_nlines) wrap_chapter(); }
+			if (act & SCE_CTRL_TRIANGLE) {
+				char q[64];
+				if (ime_input("Search languages / versions", g_filter, q, sizeof q)) {
+					snprintf(g_filter, sizeof g_filter, "%s", q);
+					build_langs(); sync_cur_lang_idx();
+					g_sel = g_top = 0;
+				}
+			}
+			if ((act & SCE_CTRL_START) && count_sel() > 0) { download_selected(); build_langs(); sync_cur_lang_idx(); if (g_prim >= 0 && !g_nlines) wrap_chapter(); }
 			if (act & SCE_CTRL_CIRCLE) {
 				if (SETUP_BACK()) { save_screen_pos(S_LANG); g_prevScreen = S_LANG; g_screen = S_SETUP; }
 				else go_home();
@@ -7748,11 +8512,14 @@ int main(void)
 			}
 			if (act & SCE_CTRL_CIRCLE) {
 				save_screen_pos(S_DISCOVER);
-				build_langs();
+				build_langs(); sync_cur_lang_idx();
 				g_prevScreen = S_DISCOVER;
 				g_screen = S_LANG;
 				if (g_scrInit[S_LANG]) { g_sel = g_scrSel[S_LANG]; g_top = g_scrTop[S_LANG]; }
 				else { g_sel = 0; g_top = 0; }
+				int maxL = g_nlangs + LANG_OFF() - 1;
+				if (g_sel > maxL) g_sel = maxL >= 0 ? maxL : 0;
+				if (g_top > g_sel) g_top = g_sel;
 			}
 			break;
 		case S_VER:
@@ -7762,16 +8529,31 @@ int main(void)
 				else if (g_ty >= 494 && g_tx > SCR_W - 280) act |= SCE_CTRL_START;
 				else if (g_ty >= 494 && g_tx < 160) act |= SCE_CTRL_CIRCLE;
 			}
-			if (act & SCE_CTRL_CROSS && n) g_src[g_vidx[g_sel]].sel = !g_src[g_vidx[g_sel]].sel;
-			if (act & SCE_CTRL_TRIANGLE) { char q[64]; if (ime_input("Search versions", g_filter, q, sizeof q)) { snprintf(g_filter, sizeof g_filter, "%s", q); build_langs(); build_vers(); g_sel = g_top = 0; } }
-			if ((act & SCE_CTRL_START) && count_sel() > 0) { download_selected(); build_langs(); build_vers(); }
+			if (act & SCE_CTRL_CROSS && g_nv > 0 && g_sel >= 0 && g_sel < g_nv) g_src[g_vidx[g_sel]].sel = !g_src[g_vidx[g_sel]].sel;
+			if (act & SCE_CTRL_TRIANGLE) {
+				char q[64];
+				if (ime_input("Search versions", g_filter, q, sizeof q)) {
+					snprintf(g_filter, sizeof g_filter, "%s", q);
+					build_langs(); sync_cur_lang_idx(); build_vers();
+					g_sel = g_top = 0;
+				}
+			}
+			if ((act & SCE_CTRL_START) && count_sel() > 0) {
+				download_selected();
+				build_langs(); sync_cur_lang_idx(); build_vers();
+				if (g_sel >= g_nv) g_sel = g_nv > 0 ? g_nv - 1 : 0;
+				if (g_top > g_sel) g_top = g_sel;
+			}
 			if (act & SCE_CTRL_CIRCLE) {
 				save_screen_pos(S_VER);
-				build_langs();
+				build_langs(); sync_cur_lang_idx();
 				g_prevScreen = S_VER;
 				g_screen = S_LANG;
 				if (g_scrInit[S_LANG]) { g_sel = g_scrSel[S_LANG]; g_top = g_scrTop[S_LANG]; }
 				else { g_sel = 0; g_top = 0; }
+				int maxL = g_nlangs + LANG_OFF() - 1;
+				if (g_sel > maxL) g_sel = maxL >= 0 ? maxL : 0;
+				if (g_top > g_sel) g_top = g_sel;
 			}
 			break;
 		case S_LIST:
@@ -7802,7 +8584,7 @@ int main(void)
 					if (g_rows[g_sel].kind >= 0) {
 						int k = g_rows[g_sel].kind, sv = g_sel;
 						char l1[120];
-						snprintf(l1, sizeof l1, "Remove saved session (%s %d:%d)?", BOOKS[g_sess[k].b - 1], g_sess[k].c, g_sess[k].v);
+						snprintf(l1, sizeof l1, "Remove saved session (%s %d:%d)?", book_name(g_sess[k].b), g_sess[k].c, g_sess[k].v);
 						if (message_box(l1, "This cannot be undone.", 1)) {
 							for (int i = k; i + 1 < g_nsess; i++) g_sess[i] = g_sess[i + 1];
 							g_nsess--;
@@ -7817,7 +8599,7 @@ int main(void)
 						int sv = g_sel;
 						Row r = g_rows[g_sel];
 						char l1[120];
-						snprintf(l1, sizeof l1, "Remove bookmark (%s %d:%d)?", BOOKS[r.b - 1], r.c, r.v);
+						snprintf(l1, sizeof l1, "Remove bookmark (%s %d:%d)?", book_name(r.b), r.c, r.v);
 						if (message_box(l1, "This cannot be undone.", 1)) {
 							remove_item(0, r.b, r.c, r.v, r.v);
 							open_sessions();
@@ -7877,6 +8659,11 @@ int main(void)
 		}
 
 		if (g_screen == S_READ && g_layout != 0 && fabsf(g_dragX) > 1.0f) prepare_curl_textures();
+		n = screen_item_count();
+		if (g_screen != S_READ) {
+			if (n <= 0) { g_sel = 0; g_top = 0; }
+			else if (g_sel >= n) g_sel = n - 1;
+		}
 		begin_frame();
 		switch (g_screen) {
 		case S_HOME:
@@ -7884,14 +8671,14 @@ int main(void)
 			break;
 		case S_BOOKS: {
 			char rh[48];
-			snprintf(rh, sizeof rh, "{O} %s", tr(T_HOME)); // O from the book list always lands on Home
+			snprintf(rh, sizeof rh, "{O} %s", tr(T_HOME));
 			bars(tr(T_BROWSE_BOOKS), NULL, NULL);
 			draw_list(nbk(), row_book, g_sel, &g_top, 44, 60, 468);
 			draw_bot_bar(rh, "{D} Navigate    {X} Open Book", NULL, 0);
 			break; }
 		case S_CHAPTERS: {
 			char ht[96];
-			snprintf(ht, sizeof ht, "%s - Choose Chapter", BOOKS[g_book - 1]);
+			snprintf(ht, sizeof ht, "%s - Choose Chapter", book_name(g_book));
 			bars(ht, NULL, NULL);
 			int cols = 10, cw = 88, ch = 74, x0 = 40, y0 = 64, rows = 5;
 			int top = (g_sel / cols) >= rows ? g_sel / cols - rows + 1 : 0;
@@ -7924,7 +8711,8 @@ int main(void)
 			break;
 		case S_VER: {
 			char t[120];
-			snprintf(t, sizeof t, "Import - %s", g_curLang < 0 ? "Popular" : g_langs[g_curLang]);
+			const char *lbl = g_curLangName[0] ? (g_filter[0] && g_curLang < 0 ? "Search" : g_curLangName) : (g_filter[0] ? "Search" : "Popular");
+			snprintf(t, sizeof t, "Import - %s", lbl);
 			bars(t, g_filter[0] ? g_filter : NULL, NULL);
 			draw_ver_list(n, g_sel, &g_top, 56, 62, 454);
 			int cs = count_sel();
@@ -7994,7 +8782,7 @@ int main(void)
 	btn_icons_fini();
 	font_fini();
 	vita2d_fini();
-	vita2d_free_pgf(g_font);
+	sysfont_fini();
 	sceKernelExitProcess(0);
 	return 0;
 }
